@@ -1,0 +1,23 @@
+# Credenciais (nunca commitar)
+.env
+.env.*
+!.env.example
+
+# Dados reais (nunca devem entrar no repositório)
+dados-reais/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
