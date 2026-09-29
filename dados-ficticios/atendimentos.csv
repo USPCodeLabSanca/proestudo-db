@@ -1,0 +1,197 @@
+﻿id,aluno_id,estagiario_id,data,hora_inicio,status,numero_atendimento,tipo,duracao_min,pilar,tema_principal
+1,17,6,2025-03-05,09:00,reagendado,,,,,
+2,17,6,2025-03-12,16:00,realizado,1,1º atendimento,59,Rendimento,Material de estudo
+3,17,6,2025-03-26,17:00,realizado,2,Retorno,58,Organização e Planejamento,Planejamento semestral
+4,17,6,2025-04-02,08:00,realizado,3,Retorno,43,Rendimento,Material de estudo
+5,21,1,2025-04-03,13:00,realizado,1,1º atendimento,58,Rendimento,Material de estudo
+6,12,3,2025-04-07,13:00,realizado,1,1º atendimento,48,Rendimento,Retenção do estudo
+7,14,2,2025-04-09,14:00,falta,,,,,
+8,21,1,2025-04-10,14:00,realizado,2,Retorno,40,Rendimento,Indisposição ao estudar
+9,12,3,2025-04-14,09:00,realizado,2,Retorno,45,Gestão de tempo,Tempo de dedicação
+10,17,6,2025-04-16,09:00,realizado,4,Retorno,45,Organização e Planejamento,Planejamento por lista
+11,21,1,2025-04-17,10:00,realizado,3,Retorno,51,Organização e Planejamento,Planejamento por lista
+12,12,3,2025-04-21,14:00,realizado,3,Retorno,52,Rendimento,Indisposição ao estudar
+13,14,2,2025-04-23,13:00,realizado,1,1º atendimento,53,Organização e Planejamento,Planejamento semestral
+14,17,6,2025-04-23,16:00,realizado,5,Retorno,59,Rendimento,Indisposição ao estudar
+15,21,1,2025-04-24,16:00,realizado,4,Retorno,54,Gestão de tempo,Tempo de dedicação
+16,17,6,2025-04-30,14:00,realizado,6,Retorno,54,Gestão de tempo,Quando estudar
+17,21,1,2025-05-01,17:00,reagendado,,,,,
+18,12,3,2025-05-05,13:00,realizado,4,Retorno,49,Organização e Planejamento,Planejamento por lista
+19,14,2,2025-05-07,17:00,realizado,2,Retorno,55,Rendimento,Indisposição ao estudar
+20,21,1,2025-05-08,15:00,realizado,5,Retorno,49,Rendimento,Método de estudo
+21,12,3,2025-05-12,08:00,falta,,,,,
+22,24,6,2025-05-13,17:00,reagendado,,,,,
+23,14,2,2025-05-14,13:00,realizado,3,Retorno,47,Organização e Planejamento,Planejamento mensal
+24,17,6,2025-05-14,14:00,realizado,7,Retorno,60,Gestão de tempo,Pausas
+25,10,2,2025-05-15,16:00,realizado,1,1º atendimento,58,Organização e Planejamento,Fragmentação
+26,12,3,2025-05-19,15:00,realizado,5,Retorno,60,Organização e Planejamento,Planejamento mensal
+27,15,6,2025-05-19,15:00,realizado,1,1º atendimento,54,Organização e Planejamento,Planejamento mensal
+28,9,2,2025-05-19,16:00,realizado,1,1º atendimento,46,Gestão de tempo,Quando estudar
+29,24,6,2025-05-20,08:00,realizado,1,1º atendimento,50,Organização e Planejamento,Planejamento semanal
+30,21,1,2025-05-22,08:00,realizado,6,Retorno,41,Rendimento,Aproveitamento em sala de aula
+31,15,6,2025-05-26,09:00,realizado,2,Retorno,50,Gestão de tempo,Quando estudar
+32,24,6,2025-05-27,13:00,falta,,,,,
+33,17,6,2025-05-28,13:00,falta,,,,,
+34,10,2,2025-05-29,08:00,realizado,2,Retorno,49,Demandas psicossociais,Atividade física
+35,24,6,2025-06-03,13:00,falta,,,,,
+36,17,6,2025-06-04,13:00,realizado,8,Retorno,48,Rendimento,Material de estudo
+37,10,2,2025-06-05,13:00,realizado,3,Retorno,48,Rendimento,Indisposição ao estudar
+38,15,6,2025-06-09,10:00,realizado,3,Retorno,55,Organização e Planejamento,Planejamento mensal
+39,17,6,2025-06-11,14:00,realizado,9,Retorno,58,Rendimento,Retenção do estudo
+40,10,2,2025-06-12,15:00,realizado,4,Retorno,52,Gestão de tempo,Tempo de concentração (foco)
+41,2,3,2025-06-16,08:00,falta,,,,,
+42,20,5,2025-06-16,10:00,realizado,1,1º atendimento,59,Organização e Planejamento,Planejamento por lista
+43,1,5,2025-06-17,09:00,realizado,1,1º atendimento,58,Organização e Planejamento,Planejamento por lista
+44,24,6,2025-06-17,13:00,realizado,2,Retorno,44,Organização e Planejamento,Planejamento por lista
+45,15,6,2025-06-23,14:00,realizado,4,Retorno,46,Demandas psicossociais,Manejo de emoções
+46,1,5,2025-06-24,08:00,realizado,2,Retorno,60,Organização e Planejamento,Fragmentação
+47,24,6,2025-06-24,10:00,realizado,3,Retorno,57,Demandas psicossociais,Manejo de emoções
+48,28,2,2025-06-24,14:00,realizado,1,1º atendimento,44,Organização e Planejamento,Planejamento semestral
+49,2,3,2025-06-30,09:00,realizado,1,1º atendimento,50,Organização e Planejamento,Fragmentação
+50,20,5,2025-06-30,09:00,falta,,,,,
+51,15,6,2025-06-30,14:00,realizado,5,Retorno,57,Organização e Planejamento,Planejamento semanal
+52,1,5,2025-07-01,08:00,realizado,3,Retorno,42,Ambiente de estudo,Preparação do local de estudo
+53,20,5,2025-07-07,16:00,realizado,2,Retorno,56,Organização e Planejamento,Planejamento mensal
+54,2,3,2025-07-07,17:00,realizado,2,Retorno,45,Organização e Planejamento,Planejamento mensal
+55,1,5,2025-07-08,13:00,realizado,4,Retorno,58,Rendimento,Aproveitamento em sala de aula
+56,18,1,2025-07-10,17:00,reagendado,,,,,
+57,3,5,2025-07-14,08:00,realizado,1,1º atendimento,48,Demandas psicossociais,Atividade física
+58,2,3,2025-07-14,09:00,realizado,3,Retorno,57,Organização e Planejamento,Fragmentação
+59,20,5,2025-07-14,14:00,realizado,3,Retorno,58,Ambiente de estudo,Interrupções ao estudar
+60,1,5,2025-07-15,17:00,realizado,5,Retorno,46,Ambiente de estudo,Local adequado
+61,18,1,2025-07-17,08:00,realizado,1,1º atendimento,50,Ambiente de estudo,Posições para estudar
+62,2,3,2025-07-21,08:00,realizado,4,Retorno,47,Demandas psicossociais,Alimentação
+63,3,5,2025-07-21,17:00,realizado,2,Retorno,49,Organização e Planejamento,Planejamento semanal
+64,20,5,2025-07-21,17:00,realizado,4,Retorno,57,Organização e Planejamento,Planejamento por lista
+65,18,1,2025-07-24,08:00,realizado,2,Retorno,48,Demandas psicossociais,Relação com os pares
+66,3,5,2025-07-28,08:00,realizado,3,Retorno,41,Gestão de tempo,Quando estudar
+67,20,5,2025-07-28,15:00,realizado,5,Retorno,47,Ambiente de estudo,Interrupções ao estudar
+68,18,1,2025-07-31,10:00,realizado,3,Retorno,60,Rendimento,Indisposição ao estudar
+69,25,1,2025-08-01,13:00,realizado,1,1º atendimento,40,Rendimento,Material de estudo
+70,26,2,2025-08-04,08:00,realizado,1,1º atendimento,56,Gestão de tempo,Tempo de dedicação
+71,8,6,2025-08-04,14:00,realizado,1,1º atendimento,46,Organização e Planejamento,Planejamento semanal
+72,20,5,2025-08-04,16:00,falta,,,,,
+73,18,1,2025-08-07,16:00,realizado,4,Retorno,55,Rendimento,Método de estudo
+74,25,1,2025-08-08,16:00,realizado,2,Retorno,42,Rendimento,Indisposição ao estudar
+75,26,2,2025-08-11,08:00,realizado,2,Retorno,55,Organização e Planejamento,Planejamento semestral
+76,3,5,2025-08-11,10:00,realizado,4,Retorno,56,Organização e Planejamento,Fragmentação
+77,8,6,2025-08-11,17:00,realizado,2,Retorno,42,Rendimento,Indisposição ao estudar
+78,20,5,2025-08-11,17:00,realizado,6,Retorno,52,Gestão de tempo,Controle de sessão
+79,30,5,2025-08-14,08:00,reagendado,,,,,
+80,27,2,2025-08-14,13:00,realizado,1,1º atendimento,47,Organização e Planejamento,Planejamento semestral
+81,18,1,2025-08-14,15:00,realizado,5,Retorno,43,Organização e Planejamento,Planejamento semanal
+82,3,5,2025-08-18,09:00,realizado,5,Retorno,47,Gestão de tempo,Controle de sessão
+83,8,6,2025-08-18,13:00,falta,,,,,
+84,19,1,2025-08-18,15:00,realizado,1,1º atendimento,55,Rendimento,Indisposição ao estudar
+85,26,2,2025-08-18,17:00,realizado,3,Retorno,54,Gestão de tempo,Quando estudar
+86,18,1,2025-08-21,17:00,realizado,6,Retorno,52,Organização e Planejamento,Planejamento por lista
+87,19,1,2025-08-25,10:00,realizado,2,Retorno,54,Demandas psicossociais,Lazer
+88,20,5,2025-08-25,10:00,falta,,,,,
+89,26,2,2025-08-25,10:00,realizado,4,Retorno,48,Organização e Planejamento,Planejamento por lista
+90,3,5,2025-08-25,13:00,reagendado,,,,,
+91,30,5,2025-08-28,14:00,reagendado,,,,,
+92,18,1,2025-08-28,15:00,realizado,7,Retorno,43,Organização e Planejamento,Planejamento semestral
+93,20,5,2025-09-01,10:00,reagendado,,,,,
+94,19,1,2025-09-01,13:00,realizado,3,Retorno,49,Gestão de tempo,Pausas
+95,8,6,2025-09-01,17:00,realizado,3,Retorno,44,Organização e Planejamento,Fragmentação
+96,29,1,2025-09-03,15:00,realizado,1,1º atendimento,57,Ambiente de estudo,Local adequado
+97,30,5,2025-09-04,14:00,realizado,1,1º atendimento,51,Demandas psicossociais,Sono
+98,13,5,2025-09-04,17:00,realizado,1,1º atendimento,53,Gestão de tempo,Horário do estudar
+99,3,5,2025-09-08,09:00,realizado,6,Retorno,58,Organização e Planejamento,Planejamento por lista
+100,19,1,2025-09-08,09:00,realizado,4,Retorno,43,Organização e Planejamento,Planejamento semestral
+101,8,6,2025-09-08,13:00,realizado,4,Retorno,56,Organização e Planejamento,Planejamento semestral
+102,26,2,2025-09-08,15:00,realizado,5,Retorno,59,Organização e Planejamento,Planejamento por lista
+103,4,3,2025-09-10,10:00,realizado,1,1º atendimento,43,Organização e Planejamento,Planejamento por lista
+104,22,2,2025-09-10,15:00,realizado,1,1º atendimento,46,Organização e Planejamento,Planejamento por lista
+105,7,5,2025-09-11,10:00,realizado,1,1º atendimento,52,Organização e Planejamento,Planejamento semanal
+106,6,4,2025-09-11,13:00,realizado,1,1º atendimento,43,Organização e Planejamento,Planejamento semestral
+107,30,5,2025-09-11,16:00,falta,,,,,
+108,8,6,2025-09-15,09:00,realizado,5,Retorno,54,Rendimento,Aproveitamento em sala de aula
+109,19,1,2025-09-15,10:00,realizado,5,Retorno,49,Rendimento,Aproveitamento em sala de aula
+110,20,5,2025-09-15,15:00,reagendado,,,,,
+111,22,2,2025-09-17,10:00,realizado,2,Retorno,60,Rendimento,Método de estudo
+112,4,3,2025-09-17,13:00,realizado,2,Retorno,46,Gestão de tempo,Tempo de concentração (foco)
+113,29,1,2025-09-17,15:00,reagendado,,,,,
+114,30,5,2025-09-18,08:00,realizado,2,Retorno,56,Organização e Planejamento,Planejamento semanal
+115,6,4,2025-09-18,13:00,falta,,,,,
+116,13,5,2025-09-18,14:00,realizado,2,Retorno,57,Rendimento,Indisposição ao estudar
+117,3,5,2025-09-22,14:00,realizado,7,Retorno,50,Organização e Planejamento,Planejamento semanal
+118,5,1,2025-09-22,16:00,falta,,,,,
+119,20,5,2025-09-22,17:00,falta,,,,,
+120,22,2,2025-09-24,08:00,falta,,,,,
+121,13,5,2025-09-25,14:00,realizado,3,Retorno,47,Organização e Planejamento,Fragmentação
+122,30,5,2025-09-25,15:00,realizado,3,Retorno,49,Organização e Planejamento,Planejamento mensal
+123,7,5,2025-09-25,16:00,realizado,2,Retorno,40,Rendimento,Retenção do estudo
+124,6,4,2025-09-25,17:00,falta,,,,,
+125,3,5,2025-09-29,14:00,realizado,8,Retorno,42,Rendimento,Método de estudo
+126,8,6,2025-09-29,17:00,realizado,6,Retorno,56,Rendimento,Indisposição ao estudar
+127,20,5,2025-09-29,17:00,realizado,7,Retorno,44,Organização e Planejamento,Planejamento semestral
+128,29,1,2025-10-01,15:00,realizado,2,Retorno,53,Ambiente de estudo,Local adequado
+129,4,3,2025-10-01,17:00,falta,,,,,
+130,6,4,2025-10-02,13:00,realizado,2,Retorno,46,Organização e Planejamento,Planejamento semestral
+131,13,5,2025-10-02,13:00,falta,,,,,
+132,7,5,2025-10-02,15:00,realizado,3,Retorno,54,Rendimento,Material de estudo
+133,3,5,2025-10-06,09:00,realizado,9,Retorno,46,Organização e Planejamento,Planejamento por lista
+134,5,1,2025-10-06,13:00,realizado,1,1º atendimento,45,Ambiente de estudo,Interrupções ao estudar
+135,23,3,2025-10-06,15:00,realizado,1,1º atendimento,47,Demandas psicossociais,Lazer
+136,4,3,2025-10-08,08:00,falta,,,,,
+137,22,2,2025-10-08,10:00,realizado,3,Retorno,49,Organização e Planejamento,Planejamento mensal
+138,29,1,2025-10-08,15:00,realizado,3,Retorno,56,Organização e Planejamento,Planejamento semanal
+139,30,5,2025-10-09,08:00,realizado,4,Retorno,59,Organização e Planejamento,Fragmentação
+140,6,4,2025-10-09,09:00,realizado,3,Retorno,48,Demandas psicossociais,Manejo de emoções
+141,13,5,2025-10-09,16:00,realizado,4,Retorno,55,Organização e Planejamento,Planejamento mensal
+142,20,5,2025-10-13,09:00,reagendado,,,,,
+143,8,6,2025-10-13,10:00,realizado,7,Retorno,55,Gestão de tempo,Controle de sessão
+144,3,5,2025-10-13,15:00,realizado,10,Retorno,47,Ambiente de estudo,Posições para estudar
+145,23,3,2025-10-13,17:00,realizado,2,Retorno,49,Demandas psicossociais,Lazer
+146,29,1,2025-10-15,13:00,realizado,4,Retorno,51,Ambiente de estudo,Posições para estudar
+147,4,3,2025-10-15,14:00,realizado,3,Retorno,50,Organização e Planejamento,Planejamento semanal
+148,7,5,2025-10-16,10:00,realizado,4,Retorno,49,Gestão de tempo,Pausas
+149,11,2,2025-10-20,08:00,falta,,,,,
+150,23,3,2025-10-20,08:00,realizado,3,Retorno,49,Demandas psicossociais,Atividade física
+151,3,5,2025-10-20,14:00,realizado,11,Retorno,60,Rendimento,Aproveitamento em sala de aula
+152,8,6,2025-10-20,14:00,realizado,8,Retorno,56,Gestão de tempo,Controle de sessão
+153,20,5,2025-10-20,14:00,falta,,,,,
+154,22,2,2025-10-22,13:00,realizado,4,Retorno,57,Organização e Planejamento,Planejamento mensal
+155,6,4,2025-10-23,15:00,realizado,4,Retorno,43,Demandas psicossociais,Manejo de emoções
+156,30,5,2025-10-23,17:00,realizado,5,Retorno,55,Gestão de tempo,Pausas
+157,11,2,2025-10-27,10:00,realizado,1,1º atendimento,45,Ambiente de estudo,Local adequado
+158,23,3,2025-10-27,10:00,realizado,4,Retorno,51,Organização e Planejamento,Planejamento por lista
+159,20,5,2025-10-27,16:00,realizado,8,Retorno,50,Rendimento,Aproveitamento em sala de aula
+160,4,3,2025-10-29,10:00,reagendado,,,,,
+161,30,5,2025-10-30,13:00,realizado,6,Retorno,43,Gestão de tempo,Tempo de dedicação
+162,6,4,2025-10-30,14:00,realizado,5,Retorno,59,Organização e Planejamento,Planejamento semestral
+163,23,3,2025-11-03,10:00,realizado,5,Retorno,60,Ambiente de estudo,Local adequado
+164,11,2,2025-11-03,13:00,realizado,2,Retorno,50,Rendimento,Indisposição ao estudar
+165,8,6,2025-11-03,17:00,realizado,9,Retorno,49,Organização e Planejamento,Planejamento semanal
+166,20,5,2025-11-03,17:00,reagendado,,,,,
+167,22,2,2025-11-05,14:00,realizado,5,Retorno,48,Ambiente de estudo,Interrupções ao estudar
+168,6,4,2025-11-06,15:00,realizado,6,Retorno,56,Organização e Planejamento,Fragmentação
+169,30,5,2025-11-06,17:00,realizado,7,Retorno,49,Rendimento,Método de estudo
+170,23,3,2025-11-10,14:00,realizado,6,Retorno,51,Organização e Planejamento,Planejamento semanal
+171,11,2,2025-11-10,16:00,realizado,3,Retorno,42,Organização e Planejamento,Planejamento semestral
+172,22,2,2025-11-12,15:00,realizado,6,Retorno,54,Ambiente de estudo,Local adequado
+173,4,3,2025-11-12,16:00,realizado,4,Retorno,43,Rendimento,Método de estudo
+174,30,5,2025-11-13,08:00,realizado,8,Retorno,49,Organização e Planejamento,Planejamento semanal
+175,6,4,2025-11-13,13:00,falta,,,,,
+176,11,2,2025-11-17,08:00,realizado,4,Retorno,51,Demandas psicossociais,Alimentação
+177,20,5,2025-11-17,09:00,realizado,9,Retorno,49,Organização e Planejamento,Planejamento semanal
+178,23,3,2025-11-17,13:00,realizado,7,Retorno,43,Ambiente de estudo,Posições para estudar
+179,16,4,2025-11-18,17:00,reagendado,,,,,
+180,22,2,2025-11-19,13:00,realizado,7,Retorno,52,Ambiente de estudo,Posições para estudar
+181,30,5,2025-11-20,14:00,realizado,9,Retorno,40,Organização e Planejamento,Planejamento semestral
+182,6,4,2025-11-20,16:00,realizado,7,Retorno,57,Organização e Planejamento,Planejamento semanal
+183,16,4,2025-11-25,14:00,falta,,,,,
+184,4,3,2025-11-26,08:00,falta,,,,,
+185,22,2,2025-11-26,08:00,falta,,,,,
+186,6,4,2025-11-27,15:00,realizado,8,Retorno,43,Rendimento,Retenção do estudo
+187,11,2,2025-12-01,08:00,realizado,5,Retorno,47,Gestão de tempo,Horário do estudar
+188,20,5,2025-12-01,09:00,realizado,10,Retorno,43,Gestão de tempo,Controle de sessão
+189,16,4,2025-12-02,15:00,realizado,1,1º atendimento,41,Organização e Planejamento,Planejamento mensal
+190,4,3,2025-12-03,10:00,realizado,5,Retorno,41,Organização e Planejamento,Planejamento mensal
+191,22,2,2025-12-03,17:00,realizado,8,Retorno,48,Organização e Planejamento,Planejamento por lista
+192,30,5,2025-12-04,10:00,realizado,10,Retorno,47,Organização e Planejamento,Planejamento por lista
+193,20,5,2025-12-08,08:00,realizado,11,Retorno,41,Organização e Planejamento,Planejamento mensal
+194,16,4,2025-12-09,09:00,realizado,2,Retorno,42,Organização e Planejamento,Planejamento por lista
+195,4,3,2025-12-10,08:00,falta,,,,,
+196,20,5,2025-12-15,10:00,realizado,12,Retorno,53,Organização e Planejamento,Planejamento por lista
