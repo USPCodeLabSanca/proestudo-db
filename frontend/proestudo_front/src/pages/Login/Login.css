@@ -1,0 +1,250 @@
+.login-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 48px;
+  padding: clamp(32px, 6vw, 80px);
+  background-image:
+    linear-gradient(180deg, rgba(0, 25, 20, 0.6), rgba(0, 20, 20, 0.94)),
+    url("../../assets/images/backgroung-ufscar-login.png");
+  background-size: cover;
+  background-position: center;
+  color: white;
+}
+
+.login-presentation,
+.login-form-container {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.login-presentation {
+  flex-direction: column;
+}
+
+.login-logo {
+  display: block;
+  width: min(100%, 380px);
+  height: auto;
+  margin-bottom: 40px;
+}
+
+.login-text h1 {
+  max-width: 600px;
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+  line-height: 1.15;
+  margin-bottom: 18px;
+  text-wrap: balance;
+}
+
+.login-text p {
+  max-width: 470px;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.login-text span {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #d4dedb;
+}
+
+.login-form-container {
+  align-items: center;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-form h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.login-form > p {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+.login-form form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-form label {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.login-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border: 1px solid #d7dddf;
+  border-radius: 7px;
+  background: #fff;
+  color: #202c30;
+  font-size: 1rem;
+}
+
+.login-form input::placeholder {
+  color: #767b85;
+  opacity: 1;
+}
+
+.password-field {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.password-field input {
+  margin-bottom: 0;
+  padding-right: 56px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #515963;
+  cursor: pointer;
+}
+
+.password-toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+.login-button {
+  min-height: 52px;
+  margin-top: 20px;
+  padding: 12px 16px;
+  border: 1px solid #b9d9d5;
+  border-radius: 7px;
+  background-color: #087d76;
+  color: white;
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  background-color: #096c66;
+}
+
+.forgot-password {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.login-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.9rem;
+}
+
+.login-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+  text-decoration: none;
+}
+
+.login-footer a:hover,
+.forgot-password:hover {
+  text-decoration: underline;
+}
+
+.login-page :focus-visible {
+  outline: 3px solid #8de4d6;
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 48px;
+    padding: 40px 24px 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    background-position: 58% top;
+  }
+
+  .login-presentation,
+  .login-form-container,
+  .login-footer {
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .login-logo {
+    width: min(65%, 260px);
+    margin-bottom: 30px;
+  }
+
+  .login-text h1 {
+    font-size: clamp(1.9rem, 6.5vw, 2.75rem);
+  }
+
+  .login-text p {
+    font-size: clamp(1rem, 4vw, 1.25rem);
+    margin-bottom: 0;
+  }
+
+  .login-text span {
+    display: none;
+  }
+
+  .login-form-container {
+    align-items: flex-end;
+  }
+
+  .login-form {
+    max-width: none;
+  }
+
+  .login-footer {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .login-page {
+    padding-inline: 20px;
+    gap: 36px;
+  }
+
+  .login-footer {
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+}
