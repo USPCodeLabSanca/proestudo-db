@@ -1,9 +1,10 @@
-import Login from "./pages/Login/Login"
+import Sidebar from "./components/Sidebar/Sidebar"
+
 function App() {
   return (
-    <>
-      <Login />
-    </>
+    <div style={{ display: "flex", minHeight: "100vh" }}>
+      <Sidebar />
+    </div>
   )
 }
 

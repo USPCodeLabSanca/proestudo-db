@@ -1,0 +1,166 @@
+
+/* SIDEBAR PRINCIPAL */
+.sidebar {
+  width: 255px;
+  min-width: 255px;
+  height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 25px 12px;
+
+  background-image:
+    linear-gradient(rgba(5, 45, 38, 0.35), rgba(5, 45, 38, 0.35)),
+    url("../../assets/images/proestudo-sidebar-background.png");
+
+  background-size: cover;
+  background-position: center;
+
+  color: #ffffff;
+}
+
+/* LOGO */
+.sidebar-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 20px 10px 35px;
+}
+
+.sidebar-logo img {
+  width:195px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* NAVEGAÇÃO */
+.sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ITENS DO MENU */
+.sidebar-item {
+  position: relative;
+
+  width: 100%;
+  padding: 14px 16px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: transparent;
+  color: #e4eeea;
+
+  text-align: left;
+  font-size: 15px;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+/* ITEM SELECIONADO */
+.sidebar-item.active {
+  background: #087d65;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* BARRA LATERAL DO ITEM SELECIONADO */
+.sidebar-item.active::before {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  width: 4px;
+  height: 100%;
+
+  background: #55d6b2;
+  border-radius: 9px 0 0 9px;
+}
+
+/* RODAPÉ */
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 18px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* USUÁRIO */
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 5px 8px;
+  min-width: 0;
+}
+
+.user-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  background: #dcece6;
+  color: #075b4b;
+
+  font-weight: bold;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.user-info strong {
+  font-size: 14px;
+}
+
+.user-info span {
+  font-size: 12px;
+  color: #c4d8d0;
+}
+
+/* BOTÃO SAIR */
+.sidebar-logout {
+  width: 100%;
+  padding: 12px 10px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #e4eeea;
+
+  text-align: left;
+  font-size: 14px;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sidebar-logout:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
