@@ -248,3 +248,17 @@
     font-size: 0.8rem;
   }
 }
+
+.login-error {
+  color: #ffd0d0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 0 0 12px;
+}
+
+.login-success {
+  color: #b9f3d0;
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}

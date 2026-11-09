@@ -4,6 +4,7 @@ import "./Login.css";
 import logo from "../../assets/images/logo-proestudo.png";
 import { supabase } from "../../lib/supabase";
 import { buscarMeuPerfil } from "../../services/membroService";
+import { Link } from "react-router-dom";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -134,9 +135,9 @@ function Login() {
               <p className="login-error">{errorMessage}</p>
             )}
 
-            <a href="#" className="forgot-password">
+            <Link to="/recuperar-senha" className="forgot-password">
               Esqueceu sua senha?
-            </a>
+            </Link>
 
             <button
               type="submit"

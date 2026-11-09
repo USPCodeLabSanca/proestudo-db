@@ -1,22 +1,32 @@
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { AuthContext } from "./authContext";
 import { supabase } from "../lib/supabase";
 import { buscarMeuPerfil } from "../services/membroService";
-
-const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [perfil, setPerfil] = useState(null);
+
   const [loading, setLoading] = useState(true);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+
+  function finalizarRecuperacao() {
+  setRecoveryMode(false);
+}
 
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
 
-      if (!session) {
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode(true);
+      }
+
+      if (event === "SIGNED_OUT" || !session) {
+        setRecoveryMode(false);
         setPerfil(null);
         setLoading(false);
       }
@@ -31,8 +41,9 @@ export function AuthProvider({ children }) {
     let ativo = true;
 
     async function carregarPerfil() {
-      if (!user) {
+      if (!user || recoveryMode) {
         setPerfil(null);
+        setLoading(false);
         return;
       }
 
@@ -46,6 +57,7 @@ export function AuthProvider({ children }) {
         }
       } catch (error) {
         console.error("Erro ao carregar perfil:", error);
+
         if (ativo) {
           setPerfil(null);
         }
@@ -61,15 +73,13 @@ export function AuthProvider({ children }) {
     return () => {
       ativo = false;
     };
-  }, [user]);
+  }, [user, recoveryMode]);
 
   return (
-    <AuthContext.Provider value={{ user, perfil, loading }}>
+    <AuthContext.Provider
+      value={{ user, perfil, loading, recoveryMode, finalizarRecuperacao, }}
+    >
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }

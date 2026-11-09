@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import logo from "../../assets/images/logo-proestudo.png";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { supabase } from "../../lib/supabase";
 import "./Sidebar.css";
 

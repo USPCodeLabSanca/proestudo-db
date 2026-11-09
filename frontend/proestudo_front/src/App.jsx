@@ -1,31 +1,68 @@
+import {
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 
 import Login from "./pages/Login/Login";
+import RecuperarSenha from "./pages/RecuperarSenha/RecuperarSenha";
 import Sidebar from "./components/Sidebar/Sidebar";
-import { useAuth } from "./contexts/AuthContext";
+import { useAuth } from "./contexts/useAuth";
+import RedefinirSenha from "./pages/RedefinirSenha/RedefinirSenha";
 
-function App() {
+function RotaProtegida({ children }) {
   const { user, perfil, loading } = useAuth();
 
-  // Enquanto verifica a sessão ou carrega o perfil
-  if (loading) {
-    return <p>Carregando...</p>;
-  }
+  if (loading) return <p>Carregando...</p>;
 
-  // Se não estiver autenticado, mostra o login
-  if (!user) {
-    return <Login />;
-  }
+  if (!user) return <Navigate to="/" replace />;
 
-  // Se estiver autenticado, mas não tiver perfil
   if (!perfil) {
     return <p>Não foi possível carregar seu perfil.</p>;
   }
 
-  // Usuário autenticado: mostra a área interna
+  return children;
+}
+
+function RotaLogin() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <p>Carregando...</p>;
+
+  if (user) return <Navigate to="/dashboard" replace />;
+
+  return <Login />;
+}
+
+
+function App() {
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <Sidebar />
-    </div>
+    <Routes>
+      <Route path="/" element={<RotaLogin />} />
+
+      <Route
+        path="/recuperar-senha"
+        element={<RecuperarSenha />}
+      />
+      
+      <Route
+        path="/redefinir-senha"
+      element={<RedefinirSenha />}
+      />
+
+      <Route
+        path="/dashboard"
+        element={
+          <RotaProtegida>
+            <div style={{ display: "flex", minHeight: "100vh" }}>
+              <Sidebar />
+            </div>
+          </RotaProtegida>
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
