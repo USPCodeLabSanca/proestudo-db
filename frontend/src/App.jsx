@@ -6,7 +6,12 @@ import {
 
 import Login from "./pages/Login/Login";
 import RecuperarSenha from "./pages/RecuperarSenha/RecuperarSenha";
-import Sidebar from "./components/Sidebar/Sidebar";
+import AppLayout from "./components/Layout/AppLayout";
+import Alunos from "./pages/Alunos/Alunos";
+import AlunoDetalhe from "./pages/AlunoDetalhe/AlunoDetalhe";
+import Atendimentos from "./pages/Atendimentos/Atendimentos";
+import NovoAtendimento from "./pages/NovoAtendimento/NovoAtendimento";
+import EmConstrucao from "./pages/EmConstrucao/EmConstrucao";
 import { useAuth } from "./contexts/useAuth";
 import RedefinirSenha from "./pages/RedefinirSenha/RedefinirSenha";
 
@@ -51,15 +56,20 @@ function App() {
       />
 
       <Route
-        path="/dashboard"
         element={
           <RotaProtegida>
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <Sidebar />
-            </div>
+            <AppLayout />
           </RotaProtegida>
         }
-      />
+      >
+        <Route path="/dashboard" element={<EmConstrucao titulo="Visão geral" />} />
+        <Route path="/alunos" element={<Alunos />} />
+        <Route path="/alunos/:id" element={<AlunoDetalhe />} />
+        <Route path="/atendimentos" element={<Atendimentos />} />
+        <Route path="/atendimentos/novo" element={<NovoAtendimento />} />
+        <Route path="/agenda" element={<EmConstrucao titulo="Agenda" />} />
+        <Route path="/relatorios" element={<EmConstrucao titulo="Relatórios" />} />
+      </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

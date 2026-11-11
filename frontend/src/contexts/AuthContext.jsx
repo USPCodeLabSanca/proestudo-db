@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { AuthContext } from "./authContext";
+import { AuthContext } from "./authContextObject.js";
 import { supabase } from "../lib/supabase";
 import { buscarMeuPerfil } from "../services/membroService";
 

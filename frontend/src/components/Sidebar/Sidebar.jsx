@@ -1,22 +1,20 @@
 
-import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import logo from "../../assets/images/logo-proestudo.png";
 import { useAuth } from "../../contexts/useAuth";
 import { supabase } from "../../lib/supabase";
 import "./Sidebar.css";
 
 function Sidebar() {
-  const [paginaAtiva, setPaginaAtiva] = useState("Visão geral");
-
   const { perfil } = useAuth();
 
   const paginas = [
-    "Visão geral",
-    "Alunos",
-    "Atendimentos",
-    "Novo atendimento",
-    "Agenda",
-    "Relatórios",
+    { nome: "Visão geral", to: "/dashboard" },
+    { nome: "Alunos", to: "/alunos" },
+    { nome: "Atendimentos", to: "/atendimentos", end: true },
+    { nome: "Novo atendimento", to: "/atendimentos/novo" },
+    { nome: "Agenda", to: "/agenda" },
+    { nome: "Relatórios", to: "/relatorios" },
   ];
 
   // Gera as iniciais do nome para o avatar
@@ -52,15 +50,14 @@ function Sidebar() {
 
       <nav className="sidebar-navigation">
         {paginas.map((pagina) => (
-          <button
-            key={pagina}
-            className={`sidebar-item ${
-              paginaAtiva === pagina ? "active" : ""
-            }`}
-            onClick={() => setPaginaAtiva(pagina)}
+          <NavLink
+            key={pagina.to}
+            to={pagina.to}
+            end={pagina.end}
+            className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
           >
-            {pagina}
-          </button>
+            {pagina.nome}
+          </NavLink>
         ))}
       </nav>
 
