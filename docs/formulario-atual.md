@@ -15,7 +15,7 @@ Existe um formulário separado por campus (UFSCar e USP) e por ano.
 
 | Campo | Tipo | Obrigatório | Opções / instrução |
 | --- | --- | --- | --- |
-| Estagiário | Caixas de seleção | Sim | Anna Virginia, Breno, Giovanna |
+| Estagiário | Caixas de seleção | Sim | Estagiária A, B, C |
 | Nome estudante | Texto curto | Sim | "Copiar o nome da planilha de agendamento, e sempre usar exatamente o mesmo nome." |
 | Qual atendimento? | Múltipla escolha | Sim | 1º atendimento, Demais atendimentos |
 
