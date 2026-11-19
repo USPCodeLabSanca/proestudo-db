@@ -71,15 +71,6 @@ npm run dev
 
 O endereço local aparece no terminal (normalmente `http://localhost:5173`).
 
-## Equipe
-
-| Frente | Responsável |
-| --- | --- |
-| Liderança, LGPD e Power BI | [Davi](https://github.com/davivi-py) |
-| Modelagem e banco (Supabase) | Matheus Gregório |
-| Front-end | Pedro Sarni, Laís Fiori |
-| Catálogos do banco | João Victor Simplício |
-
 ## Status
 
 **MVP em desenvolvimento.** Prazos do Dev.Boost: MVP em 25/11/2026, apresentação final em 02/12/2026.
