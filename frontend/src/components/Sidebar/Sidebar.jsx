@@ -9,7 +9,7 @@ function Sidebar() {
   const { perfil } = useAuth();
 
   const paginas = [
-    { nome: "Visão geral", to: "/dashboard" },
+    { nome: "Visão geral", to: "/visaogeral" },
     { nome: "Alunos", to: "/alunos" },
     { nome: "Atendimentos", to: "/atendimentos" },
     { nome: "Agenda", to: "/agenda" },

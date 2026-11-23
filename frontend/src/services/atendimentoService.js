@@ -133,3 +133,112 @@ export async function listarRetornosPendentes() {
   await espera(80);
   return retornos.filter((r) => r.status === "pendente").map((r) => ({ ...r, aluno_nome: alunos.find((a) => a.id === r.aluno_id)?.nome, responsavel_nome: nomeEquipe(r.responsavel_id) }));
 }
+
+
+/** Resumo dos indicadores exibidos na Visão Geral. */
+export async function resumoVisaoGeral() {
+  await espera(150);
+
+  return {
+    realizados: atendimentos.filter(
+      (t) => t.status === "realizado"
+    ).length,
+
+    agendados: atendimentos.filter(
+      (t) => t.status === "agendado"
+    ).length,
+
+    solicitacoes: alunos.filter(
+      (a) => a.solicitacaoAberta
+    ).length,
+
+    acompanhamentosAtivos: acompanhamentos.filter(
+      (a) => a.status === "ativo"
+    ).length,
+
+    retornosPendentes: retornos.filter(
+      (r) => r.status === "pendente"
+    ).length,
+  };
+}
+
+
+/** Quantidade de atendimentos por status. */
+export async function resumoStatusAtendimentos() {
+  await espera(150);
+
+  return {
+    realizados: atendimentos.filter(
+      (t) => t.status === "realizado"
+    ).length,
+
+    agendados: atendimentos.filter(
+      (t) => t.status === "agendado"
+    ).length,
+
+    faltas: atendimentos.filter(
+      (t) => t.status === "falta"
+    ).length,
+  };
+}
+
+/** Evolução dos atendimentos realizados nas últimas 4 semanas. */
+
+/** Evolução dos atendimentos nas últimas quatro semanas. */
+export async function resumoEvolucaoAtendimentos() {
+  await espera(150);
+
+  const hoje = new Date(`${hojeISO()}T12:00:00`);
+
+  // Início do período: 21 dias atrás.
+  const inicioPeriodo = new Date(hoje);
+  inicioPeriodo.setDate(hoje.getDate() - 21);
+
+  // Cria quatro semanas.
+  const semanas = Array.from({ length: 4 }, (_, i) => {
+    const inicio = new Date(inicioPeriodo);
+    inicio.setDate(inicioPeriodo.getDate() + i * 7);
+
+    const fim = new Date(inicio);
+    fim.setDate(inicio.getDate() + 6);
+
+    const formatarData = (data) =>
+      data.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+      });
+
+    return {
+      periodo: `${formatarData(inicio)} - ${formatarData(fim)}`,
+      realizados: 0,
+      agendados: 0,
+    };
+  });
+
+  // Distribui os atendimentos nas semanas correspondentes.
+  atendimentos.forEach((atendimento) => {
+    if (
+      atendimento.status !== "realizado" &&
+      atendimento.status !== "agendado"
+    ) {
+      return;
+    }
+
+    const data = new Date(
+      `${atendimento.inicio.slice(0, 10)}T12:00:00`
+    );
+
+    const diferenca = data - inicioPeriodo;
+    const indiceSemana = Math.floor(
+      diferenca / (7 * 24 * 60 * 60 * 1000)
+    );
+
+    if (indiceSemana >= 0 && indiceSemana < 4) {
+      semanas[indiceSemana][atendimento.status === "realizado"
+        ? "realizados"
+        : "agendados"]++;
+    }
+  });
+
+  return semanas;
+}
