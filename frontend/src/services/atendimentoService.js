@@ -4,7 +4,7 @@
  * Num backend com transação, registrarAtendimento vira uma única chamada (um POST com todas as listas).
  */
 import {
-  espera, alunos, acompanhamentos, atendimentos, temas, intervencoes, materiais, polos, canais, equipe,
+  espera, alunos, acompanhamentos, atendimentos, retornos, temas, intervencoes, materiais, polos, canais, equipe,
   linhaAtendimento, nomeEquipe, novoId, garantirMembro,
 } from "./mock/store";
 import { normalizar, hojeISO, diaBR } from "../lib/format";
@@ -37,7 +37,8 @@ export async function resumoAtendimentos() {
   return {
     total: atendimentos.length,
     realizados: atendimentos.filter((t) => t.status === "realizado").length,
-    pendentes: atendimentos.filter((t) => t.status === "agendado").length,
+    agendados: atendimentos.filter((t) => t.status === "agendado").length,
+    retornosPendentes: retornos.filter((r) => r.status === "pendente").length,
     esteMes: atendimentos.filter((t) => diaBR(t.inicio).startsWith(mes)).length,
   };
 }
@@ -92,14 +93,43 @@ export async function registrarAtendimento(d, membro) {
   if (!ac) throw { code: "404" };
   const novo = {
     id: novoId("t"), acompanhamento_id: ac.id, aluno_id: ac.aluno_id, inicio: d.inicio,
-    duracao_minutos: d.duracao ? Number(d.duracao) : null, modalidade: d.modalidade, status: d.status,
+    duracao_minutos: d.duracao ? Number(d.duracao) : null, modalidade: d.modalidade, status: "realizado",
     atendente_id: d.atendenteId, temaIds: [...d.temaIds],
     demanda_especifica: d.demanda?.trim() || null, outras_demandas: d.outras?.trim() || null,
     resumo: d.resumo?.trim() || null, observacoes: d.observacoes?.trim() || null, solicitou_retorno: d.solicitouRetorno,
     intervencoes: Object.entries(d.intervencoes).map(([id, descricao]) => ({ intervencao_id: Number(id), descricao })),
     materiais: Object.entries(d.materiais).map(([id, forma_uso]) => ({ material_id: Number(id), forma_uso })),
-    encaminhamentos: d.encaminhamentos.filter((e) => e.destino.trim()),
+    encaminhamentos: d.encaminhamentos.filter((e) => e.destino.trim()), retorno_status: null,
+  };
+  atendimentos.push(novo);
+  if (d.retorno === "pendente") {
+    retornos.push({ id: novoId("r"), atendimento_id: novo.id, acompanhamento_id: ac.id, aluno_id: ac.aluno_id, responsavel_id: d.atendenteId, status: "pendente" });
+    novo.retorno_status = "pendente";
+  } else if (d.retorno === "agendado") {
+    novo.retorno_status = "agendado";
+    await agendarAtendimento({ acompanhamentoId: ac.id, inicio: d.retornoInicio, modalidade: d.retornoModalidade, atendenteId: d.atendenteId }, membro);
+  } else if (d.retorno === "encerrado") {
+    novo.retorno_status = "encerrado";
+  }
+  return { id: novo.id };
+}
+
+/** Cria apenas a consulta futura; os dados clínicos são preenchidos no registro realizado. */
+export async function agendarAtendimento(d, membro) {
+  await espera(300);
+  garantirMembro(membro);
+  const ac = acompanhamentos.find((c) => c.id === d.acompanhamentoId && c.status === "ativo");
+  if (!ac) throw { code: "404" };
+  const novo = {
+    id: novoId("t"), acompanhamento_id: ac.id, aluno_id: ac.aluno_id, inicio: d.inicio,
+    duracao_minutos: null, modalidade: d.modalidade, status: "agendado", atendente_id: d.atendenteId,
+    temaIds: [], intervencoes: [], materiais: [], encaminhamentos: [], solicitou_retorno: null, resumo: null,
   };
   atendimentos.push(novo);
   return { id: novo.id };
+}
+
+export async function listarRetornosPendentes() {
+  await espera(80);
+  return retornos.filter((r) => r.status === "pendente").map((r) => ({ ...r, aluno_nome: alunos.find((a) => a.id === r.aluno_id)?.nome, responsavel_nome: nomeEquipe(r.responsavel_id) }));
 }

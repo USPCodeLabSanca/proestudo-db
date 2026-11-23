@@ -41,6 +41,7 @@ export const equipe = [
 export const alunos = [];
 export const acompanhamentos = [];
 export const atendimentos = [];
+export const retornos = [];
 
 const NOMES = ["Ana Clara Souza", "Bruno Henrique Silva", "Carla Mendes Oliveira", "Daniel Ferreira Lima", "Eduardo Costa Pereira",
   "Fernanda Alves Rocha", "Gabriel Santos Martins", "Helena Barbosa Dias", "Igor Nascimento Cruz", "Juliana Pires Moura",
@@ -78,7 +79,7 @@ NOMES.forEach((nome, i) => {
       inicio: `${deslocarDia(hoje, futuro ? 2 + (i % 5) : -(k * 8 + (i % 6)))}T${hora(8 + ((i + k) % 9))}`,
       duracao_minutos: 50, modalidade: (i + k) % 3 === 0 ? "remoto" : "presencial",
       status: futuro ? "agendado" : (k + i) % 7 === 0 ? "falta" : "realizado",
-      atendente_id: ac.responsavel_id, temaIds: [temas[(i + k) % temas.length].id],
+      atendente_id: ac.responsavel_id, temaIds: futuro ? [] : [temas[(i + k) % temas.length].id],
       intervencoes: [], materiais: [], encaminhamentos: [], solicitou_retorno: null,
     });
   }
@@ -113,6 +114,10 @@ export function linhaAtendimento(t) {
     id: t.id, inicio: t.inicio, status: t.status, modalidade: t.modalidade, duracao_minutos: t.duracao_minutos,
     aluno_id: t.aluno_id, aluno_nome: aluno.nome, matricula: l.matricula, curso: l.curso,
     atendente_id: t.atendente_id, atendente_nome: nomeEquipe(t.atendente_id),
-    temas: t.temaIds.map((id) => temas.find((x) => x.id === id)?.nome).filter(Boolean).sort().join(", "),
+    temas: (t.temaIds ?? []).map((id) => temas.find((x) => x.id === id)?.nome).filter(Boolean).sort().join(", "),
+    acompanhamento_id: t.acompanhamento_id,
+    retorno_status: t.retorno_status ?? null,
+    resumo: t.resumo ?? null,
+    observacoes: t.observacoes ?? null,
   };
 }

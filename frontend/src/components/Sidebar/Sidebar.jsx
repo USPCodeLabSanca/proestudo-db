@@ -11,8 +11,7 @@ function Sidebar() {
   const paginas = [
     { nome: "Visão geral", to: "/dashboard" },
     { nome: "Alunos", to: "/alunos" },
-    { nome: "Atendimentos", to: "/atendimentos", end: true },
-    { nome: "Novo atendimento", to: "/atendimentos/novo" },
+    { nome: "Atendimentos", to: "/atendimentos" },
     { nome: "Agenda", to: "/agenda" },
     { nome: "Relatórios", to: "/relatorios" },
   ];

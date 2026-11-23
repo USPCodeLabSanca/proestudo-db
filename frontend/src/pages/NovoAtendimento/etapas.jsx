@@ -4,9 +4,9 @@ import Icon from "../../components/ui/Icon";
 import { buscarAlunosParaAtendimento } from "../../services/alunoService";
 import { iniciarAcompanhamento } from "../../services/atendimentoService";
 import { useAsync } from "../../lib/useAsync";
-import { fmtDataISO } from "../../lib/format";
+import { fmtDataISO, hojeISO } from "../../lib/format";
 import { mensagemErro } from "../../lib/erros";
-import { MODALIDADE, STATUS_ATENDIMENTO, FORMA_USO_MATERIAL, SITUACAO_ALUNO } from "../../lib/rotulos";
+import { MODALIDADE, FORMA_USO_MATERIAL, SITUACAO_ALUNO } from "../../lib/rotulos";
 
 function BuscaAluno({ onSelecionar }) {
   const [termo, setTermo] = useState("");
@@ -93,10 +93,7 @@ function NovoAcompanhamento({ alunoId, opcoes, membro, onCriado }) {
   );
 }
 
-export function Etapa1({ form, set, aluno, trocarAluno, opcoes, perfil, acomps, acompanhamentoId, recarregarAcomps }) {
-  const toggleTema = (id) =>
-    set({ temaIds: form.temaIds.includes(id) ? form.temaIds.filter((t) => t !== id) : [...form.temaIds, id] });
-
+export function Etapa1({ set, aluno, trocarAluno, opcoes, perfil, acomps, acompanhamentoId, recarregarAcomps }) {
   return (
     <>
       <Card titulo="Identificação do aluno">
@@ -128,27 +125,7 @@ export function Etapa1({ form, set, aluno, trocarAluno, opcoes, perfil, acomps, 
             </select>
           </Field>
         )}
-      </Card>
-
-      <Card titulo="Dados do atendimento">
-        <div className="form-grid tres">
-          <Field rotulo="Data do atendimento" obrigatorio>
-            <input type="date" value={form.data} onChange={(e) => set({ data: e.target.value })} />
-          </Field>
-          <Field rotulo="Modalidade" obrigatorio>
-            <select value={form.modalidade} onChange={(e) => set({ modalidade: e.target.value })}>
-              {Object.entries(MODALIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </Field>
-        </div>
-        <fieldset className="chips">
-          <legend>Tema * <small className="muted">(escolha um ou mais)</small></legend>
-          {opcoes.temas.map((t) => (
-            <button type="button" key={t.id} className={form.temaIds.includes(t.id) ? "chip ativo" : "chip"} aria-pressed={form.temaIds.includes(t.id)} onClick={() => toggleTema(t.id)}>
-              {t.nome}
-            </button>
-          ))}
-        </fieldset>
+        {aluno && (acomps.dados ?? []).length > 0 && <p className="muted">Profissional responsável pelo acompanhamento: <strong>{(acomps.dados ?? []).find((a) => a.id === acompanhamentoId)?.responsavel?.nome ?? "Não informado"}</strong></p>}
       </Card>
     </>
   );
@@ -156,21 +133,24 @@ export function Etapa1({ form, set, aluno, trocarAluno, opcoes, perfil, acomps, 
 
 export function Etapa2({ form, set, perfil, equipe }) {
   return (
-    <Card titulo="Dados do atendimento">
+    <Card titulo="Dados da consulta realizada">
       <div className="form-grid tres">
+        <Field rotulo="Data do atendimento" obrigatorio>
+          <input type="date" value={form.data} onChange={(e) => set({ data: e.target.value })} max={hojeISO()} />
+        </Field>
         <Field rotulo="Hora de início" obrigatorio>
           <input type="time" value={form.hora} onChange={(e) => set({ hora: e.target.value })} />
         </Field>
         <Field rotulo="Duração (minutos)">
           <input type="number" min="1" max="600" value={form.duracao} onChange={(e) => set({ duracao: e.target.value })} />
         </Field>
-        <Field rotulo="Situação do atendimento" obrigatorio>
-          <select value={form.status} onChange={(e) => set({ status: e.target.value })}>
-            {Object.entries(STATUS_ATENDIMENTO).map(([k, v]) => <option key={k} value={k}>{v.rotulo}</option>)}
+        <Field rotulo="Modalidade" obrigatorio>
+          <select value={form.modalidade} onChange={(e) => set({ modalidade: e.target.value })}>
+            {Object.entries(MODALIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </Field>
         {perfil.papel !== "atendente" && (
-          <Field rotulo="Atendente" obrigatorio className="col-2">
+          <Field rotulo="Profissional que realizou o atendimento" obrigatorio className="col-2">
             <select value={form.atendenteId} onChange={(e) => set({ atendenteId: e.target.value })}>
               {equipe.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
             </select>
@@ -197,6 +177,14 @@ export function Etapa3({ form, set, opcoes }) {
   return (
     <>
       <Card titulo="Registro do atendimento">
+        <fieldset className="chips">
+          <legend>Temas trabalhados <small className="muted">(escolha um ou mais)</small></legend>
+          {opcoes.temas.map((t) => (
+            <button type="button" key={t.id} className={form.temaIds.includes(t.id) ? "chip ativo" : "chip"} aria-pressed={form.temaIds.includes(t.id)}
+              onClick={() => set({ temaIds: form.temaIds.includes(t.id) ? form.temaIds.filter((id) => id !== t.id) : [...form.temaIds, t.id] })}>{t.nome}</button>
+          ))}
+          {!opcoes.temas.length && <p className="muted">Nenhum tema cadastrado.</p>}
+        </fieldset>
         <Field rotulo="Resumo do atendimento">
           <textarea rows={5} value={form.resumo} onChange={(e) => set({ resumo: e.target.value })} maxLength={20000} />
         </Field>
@@ -243,14 +231,29 @@ export function Etapa4({ form, set, aluno, opcoes }) {
     set({ encaminhamentos: form.encaminhamentos.map((e, j) => (j === i ? { ...e, [campo]: valor } : e)) });
   return (
     <>
-      <Card titulo="Acompanhamento">
+      <Card titulo="Retorno e encaminhamentos">
         <fieldset className="chips">
-          <legend>O aluno solicitou retorno?</legend>
+          <legend>O aluno precisa de um retorno?</legend>
           {[["Sim", true], ["Não", false]].map(([rotulo, valor]) => (
-            <button type="button" key={rotulo} className={form.solicitouRetorno === valor ? "chip ativo" : "chip"} aria-pressed={form.solicitouRetorno === valor}
-              onClick={() => set({ solicitouRetorno: valor })}>{rotulo}</button>
+            <button type="button" key={rotulo} className={form.precisaRetorno === valor ? "chip ativo" : "chip"} aria-pressed={form.precisaRetorno === valor}
+              onClick={() => set({ precisaRetorno: valor, retornoCombinado: valor ? form.retornoCombinado : null })}>{rotulo}</button>
           ))}
         </fieldset>
+        {form.precisaRetorno === true && <>
+          <fieldset className="chips">
+            <legend>A próxima consulta já foi combinada com o aluno?</legend>
+            {[["Sim, data confirmada", true], ["Não, precisamos combinar", false]].map(([rotulo, valor]) => (
+              <button type="button" key={rotulo} className={form.retornoCombinado === valor ? "chip ativo" : "chip"} aria-pressed={form.retornoCombinado === valor} onClick={() => set({ retornoCombinado: valor })}>{rotulo}</button>
+            ))}
+          </fieldset>
+          {form.retornoCombinado === true && <div className="form-grid tres">
+            <Field rotulo="Data do retorno" obrigatorio><input type="date" min={form.data} value={form.retornoData} onChange={(e) => set({ retornoData: e.target.value })} /></Field>
+            <Field rotulo="Horário" obrigatorio><input type="time" value={form.retornoHora} onChange={(e) => set({ retornoHora: e.target.value })} /></Field>
+            <Field rotulo="Modalidade" obrigatorio><select value={form.retornoModalidade} onChange={(e) => set({ retornoModalidade: e.target.value })}>{Object.entries(MODALIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+          </div>}
+          {form.retornoCombinado === false && <Aviso tipo="info">Agendamento com retorno, mas sem data confirmada. A pendência ficará com o profissional que realizou este atendimento.</Aviso>}
+        </>}
+        {form.precisaRetorno === false && <Aviso tipo="info">Nenhuma pendência de retorno será criada. O retorno fica encerrado.</Aviso>}
         <h3 className="subtitulo">Encaminhamentos</h3>
         {form.encaminhamentos.map((e, i) => (
           <div className="form-grid linha-enc" key={i}>
@@ -270,11 +273,11 @@ export function Etapa4({ form, set, aluno, opcoes }) {
           <dt>Aluno</dt><dd>{aluno?.nome}</dd>
           <dt>Data e hora</dt><dd>{fmtDataISO(form.data)} às {form.hora}</dd>
           <dt>Modalidade</dt><dd>{MODALIDADE[form.modalidade]}</dd>
-          <dt>Situação</dt><dd>{STATUS_ATENDIMENTO[form.status].rotulo}</dd>
+          <dt>Situação</dt><dd>Realizado</dd>
           <dt>Temas</dt><dd>{nomesTemas || "—"}</dd>
           <dt>Intervenções</dt><dd>{Object.keys(form.intervencoes).length}</dd>
           <dt>Materiais</dt><dd>{Object.keys(form.materiais).length}</dd>
-          <dt>Solicitou retorno</dt><dd>{form.solicitouRetorno == null ? "Não informado" : form.solicitouRetorno ? "Sim" : "Não"}</dd>
+          <dt>Retorno</dt><dd>{form.precisaRetorno == null ? "Não informado" : !form.precisaRetorno ? "Encerrado" : form.retornoCombinado ? "Agendado" : form.retornoCombinado === false ? "Pendente" : "A definir"}</dd>
         </dl>
       </Card>
     </>
