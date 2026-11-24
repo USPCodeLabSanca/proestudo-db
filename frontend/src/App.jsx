@@ -14,6 +14,8 @@ import NovoAtendimento from "./pages/NovoAtendimento/NovoAtendimento";
 import EmConstrucao from "./pages/EmConstrucao/EmConstrucao";
 import { useAuth } from "./contexts/useAuth";
 import RedefinirSenha from "./pages/RedefinirSenha/RedefinirSenha";
+import VisaoGeral from "./pages/VisaoGeral/VisaoGeral";
+import Agenda from "./pages/Agenda/Agenda";
 
 function RotaProtegida({ children }) {
   const { user, perfil, loading } = useAuth();
@@ -34,7 +36,7 @@ function RotaLogin() {
 
   if (loading) return <p>Carregando...</p>;
 
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to="/visaogeral" replace />;
 
   return <Login />;
 }
@@ -62,12 +64,12 @@ function App() {
           </RotaProtegida>
         }
       >
-        <Route path="/dashboard" element={<EmConstrucao titulo="Visão geral" />} />
+        <Route path="/visaogeral" element={<VisaoGeral />} />
         <Route path="/alunos" element={<Alunos />} />
         <Route path="/alunos/:id" element={<AlunoDetalhe />} />
         <Route path="/atendimentos" element={<Atendimentos />} />
         <Route path="/atendimentos/novo" element={<NovoAtendimento />} />
-        <Route path="/agenda" element={<EmConstrucao titulo="Agenda" />} />
+        <Route path="/agenda" element={<Agenda />} />
         <Route path="/relatorios" element={<EmConstrucao titulo="Relatórios" />} />
       </Route>
 

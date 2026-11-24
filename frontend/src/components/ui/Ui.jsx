@@ -6,7 +6,7 @@ export function PageHeader({ caminho = [], titulo, subtitulo, acao }) {
   return (
     <header className="page-header">
       <nav className="breadcrumb" aria-label="Você está em">
-        <Link to="/dashboard" aria-label="Início"><Icon nome="home" tamanho={18} /></Link>
+        <Link to="/visaogeral" aria-label="Início"><Icon nome="home" tamanho={18} /></Link>
         <span>ProEstudo</span>
         {caminho.map((c) => (
           <span key={c} className="breadcrumb-item">

@@ -43,9 +43,12 @@
 }
 
 /* ITENS DO MENU */
-.sidebar-item {
+.sidebar-navigation .sidebar-item {
   position: relative;
 
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   padding: 14px 16px;
 
@@ -60,6 +63,16 @@
 
   cursor: pointer;
   transition: background 0.2s ease;
+}
+
+.sidebar-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.9;
 }
 
 .sidebar-item:hover {

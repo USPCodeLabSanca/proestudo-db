@@ -1,0 +1,74 @@
+
+.evolucao-chart {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.evolucao-chart-legenda {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.evolucao-chart-legenda span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto-secundario);
+  font-size: 13px;
+}
+
+.evolucao-chart-legenda i {
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  border-radius: 4px;
+}
+
+.legenda-realizados {
+  background: #16734d;
+}
+
+.legenda-agendados {
+  background: #55ad83;
+}
+
+.evolucao-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.evolucao-chart-grade {
+  stroke: #edf2ef;
+  stroke-width: 1;
+}
+
+.evolucao-chart-eixo {
+  fill: var(--texto-secundario);
+  font-size: 11px;
+}
+
+.evolucao-chart-area {
+  fill: #eaf5ee;
+  opacity: 0.75;
+}
+
+.evolucao-chart-linha {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.evolucao-chart-linha.realizados {
+  stroke: #16734d;
+}
+
+.evolucao-chart-linha.agendados {
+  stroke: #55ad83;
+}

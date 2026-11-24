@@ -18,6 +18,7 @@ a.sidebar-item { display: block; text-decoration: none; box-sizing: border-box; 
 .page-header-linha { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .page-header h1 { margin: 0; font-size: 34px; line-height: 1.15; }
 .page-subtitulo { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+.acoes-atendimento { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
 /* cards */
 .card { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 20px; margin-bottom: 16px; min-width: 0; }
@@ -138,4 +139,22 @@ a.sidebar-item { display: block; text-decoration: none; box-sizing: border-box; 
   .com-painel, .duas-colunas { grid-template-columns: 1fr; }
   .app-main { padding: 20px 16px 40px; }
   .form-grid, .form-grid.tres { grid-template-columns: 1fr; } .col-2, .col-3 { grid-column: auto; }
+}
+@media (max-width: 600px) {
+  .acoes-atendimento { width: 100%; justify-content: stretch; }
+  .acoes-atendimento .btn { flex: 1 1 100%; justify-content: center; }
+}
+.tom-azul {
+  background: #e5efff;
+  color: #2563b9;
+}
+
+.tom-amarelo {
+  background: #fff4d6;
+  color: #a66b08;
+}
+
+.tom-laranja {
+  background: #ffeadf;
+  color: #c45b24;
 }
