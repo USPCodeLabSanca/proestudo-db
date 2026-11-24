@@ -3,10 +3,13 @@ import { PageHeader } from "../../components/ui/Ui";
 import Icon from "../../components/ui/Icon";
 import "./Agenda.css";
 import { useNavigate } from "react-router-dom";
+import { useAsync } from "../../lib/useAsync";
+import { useAuth } from "../../contexts/useAuth";
+import { mensagemErro } from "../../lib/erros";
+import { listarCompromissosAgenda, listarProximosCompromissosAgenda } from "../../services/agendaService";
 
 const HORAS = Array.from({ length: 12 }, (_, indice) => indice + 7);
 const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-const COMPROMISSOS = [];
 
 function inicioDaSemana(data) {
   const inicio = new Date(data.getFullYear(), data.getMonth(), data.getDate());
@@ -82,7 +85,7 @@ function EventoCalendario({ compromisso }) {
       }}
     >
       <strong>{compromisso.titulo}</strong>
-      <span>{compromisso.inicio}–{compromisso.fim}</span>
+      <span>{compromisso.detalhes}</span>
     </article>
   );
 }
@@ -129,9 +132,9 @@ function GradeHorario({ datas, agora, compromissos = [] }) {
               </div>
             ))}
           </div>
-          {datas.map((data) => (
-            <IndicadorHoraAtual key={`agora-${chaveData(data)}`} data={data} agora={agora} />
-          ))}
+          {datas.some((data) => mesmoDia(data, agora)) && (
+            <IndicadorHoraAtual data={agora} agora={agora} />
+          )}
         </div>
       </div>
     </div>
@@ -168,7 +171,7 @@ function GradeMes({ data, hoje, compromissos = [], aoSelecionar }) {
                 <span>{dataCurta(dia)}</span>
                 <span className="agenda-eventos-dia">
                   {compromissosDoDia.slice(0, 2).map((compromisso) => (
-                    <span className="agenda-mes-evento" key={compromisso.id}>{compromisso.titulo}</span>
+                    <span className="agenda-mes-evento" key={compromisso.id}>{compromisso.rotuloMes}</span>
                   ))}
                   {compromissosDoDia.length > 2 && <span className="agenda-mes-mais">+{compromissosDoDia.length - 2}</span>}
                 </span>
@@ -181,7 +184,7 @@ function GradeMes({ data, hoje, compromissos = [], aoSelecionar }) {
   );
 }
 
-function ProximosCompromissos({ compromissos }) {
+function ProximosCompromissos({ compromissos, carregando, erro }) {
   const ordenados = [...compromissos].sort((a, b) =>
     a.data - b.data || a.inicio.localeCompare(b.inicio)
   
@@ -203,20 +206,20 @@ function ProximosCompromissos({ compromissos }) {
           Novo compromisso
         </button>
       </div>
-      {ordenados.length ? (
+      {carregando ? <p className="agenda-estado">Carregando compromissos…</p> : erro ? <p className="agenda-estado agenda-estado-erro" role="alert">{mensagemErro(erro)}</p> : ordenados.length ? (
         <ul className="agenda-lista-compromissos">
           {ordenados.map((compromisso) => (
             <li key={compromisso.id}>
-              <time>{formatarDia(compromisso.data)} · {compromisso.inicio}–{compromisso.fim}</time>
+              <time>{formatarDia(compromisso.data)} · {compromisso.inicio}–{compromisso.fim}{compromisso.modalidade ? ` · ${compromisso.modalidade}` : ""}</time>
               <span>{compromisso.titulo}</span>
+              {compromisso.atendente && <small className="agenda-atendente">Atendente: {compromisso.atendente}</small>}
             </li>
           ))}
         </ul>
       ) : (
         <div className="agenda-vazio">
           <span className="agenda-vazio-icone"><Icon nome="calendar" tamanho={22} /></span>
-          <p>Nenhum compromisso próximo</p>
-          <span>Quando houver atendimentos agendados, eles aparecerão aqui.</span>
+          <p>Você não possui próximos compromissos.</p>
         </div>
       )}
     </aside>
@@ -224,6 +227,7 @@ function ProximosCompromissos({ compromissos }) {
 }
 
 function Agenda() {
+  const { perfil } = useAuth();
   const [visualizacao, setVisualizacao] = useState("semana");
   const [dataSelecionada, setDataSelecionada] = useState(() => new Date());
   const [agora, setAgora] = useState(() => new Date());
@@ -262,6 +266,24 @@ function Agenda() {
       dia.setDate(dia.getDate() + indice);
       return dia;
     });
+
+  const inicioPeriodo = visualizacao === "mes"
+    ? inicioDaSemana(new Date(dataSelecionada.getFullYear(), dataSelecionada.getMonth(), 1))
+    : visualizacao === "dia" ? diasVisiveis[0] : diasVisiveis[0];
+  const fimPeriodo = visualizacao === "mes"
+    ? new Date(inicioPeriodo.getFullYear(), inicioPeriodo.getMonth(), inicioPeriodo.getDate() + 41)
+    : diasVisiveis[diasVisiveis.length - 1];
+  const periodoChave = `${chaveData(inicioPeriodo)}:${chaveData(fimPeriodo)}`;
+  const identidadePerfil = `${perfil?.id ?? "-"}:${perfil?.papel ?? "-"}`;
+  const consultaCalendario = useAsync(
+    () => listarCompromissosAgenda({ de: chaveData(inicioPeriodo), ate: chaveData(fimPeriodo), perfil }),
+    `${identidadePerfil}:${periodoChave}`,
+  );
+  const consultaProximos = useAsync(
+    () => listarProximosCompromissosAgenda(perfil),
+    identidadePerfil,
+  );
+  const compromissos = consultaCalendario.dados ?? [];
 
   return (
     <div className="agenda-pagina">
@@ -305,18 +327,20 @@ function Agenda() {
             <GradeMes
               data={dataSelecionada}
               hoje={agora}
-              compromissos={COMPROMISSOS}
+              compromissos={compromissos}
               aoSelecionar={(dia) => {
                 setDataSelecionada(dia);
                 setVisualizacao("dia");
               }}
             />
           ) : (
-            <GradeHorario datas={diasVisiveis} agora={agora} compromissos={COMPROMISSOS} />
+            <GradeHorario datas={diasVisiveis} agora={agora} compromissos={compromissos} />
           )}
+          {consultaCalendario.carregando && <p className="agenda-estado">Carregando calendário…</p>}
+          {consultaCalendario.erro && <p className="agenda-estado agenda-estado-erro" role="alert">{mensagemErro(consultaCalendario.erro)}</p>}
         </main>
 
-        <ProximosCompromissos compromissos={COMPROMISSOS} />
+        <ProximosCompromissos compromissos={consultaProximos.dados ?? []} carregando={consultaProximos.carregando} erro={consultaProximos.erro} />
       </div>
     </div>
   );

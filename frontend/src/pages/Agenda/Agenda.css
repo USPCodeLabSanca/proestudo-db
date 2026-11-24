@@ -185,7 +185,7 @@
 }
 
 .agenda-dia-cabecalho.hoje {
-  background: #edf7f2;
+  background: #dff1e8;
   color: var(--verde);
 }
 
@@ -271,7 +271,7 @@
 }
 
 .agenda-coluna.hoje {
-  background-color: #f3faf6;
+  background-color: #edf7f1;
 }
 
 .agenda-linha-agora {
@@ -499,6 +499,21 @@
 .agenda-lista-compromissos li > span {
   color: var(--texto);
   font-size: 14px;
+}
+
+.agenda-lista-compromissos .agenda-atendente {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.agenda-estado {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.agenda-estado-erro {
+  color: #a83232;
 }
 
 @media (max-width: 1100px) {
