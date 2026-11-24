@@ -1,0 +1,55 @@
+.temas-chart-lista {
+  display: grid;
+  gap: 17px;
+  margin: 0;
+  padding: 3px 0;
+  list-style: none;
+}
+
+.temas-chart-item {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.2fr) minmax(60px, 2fr) 30px;
+  align-items: center;
+  gap: 12px;
+}
+
+.temas-chart-nome {
+  overflow: hidden;
+  color: var(--texto);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.temas-chart-trilho {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf3ef;
+}
+
+.temas-chart-barra {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: inherit;
+  background: #a7cdb8;
+  transition: width 180ms ease;
+}
+
+.temas-chart-barra.mais-frequente {
+  background: #347653;
+}
+
+.temas-chart-quantidade {
+  color: var(--texto);
+  font-size: 13px;
+  text-align: right;
+}
+
+@media (max-width: 500px) {
+  .temas-chart-item {
+    grid-template-columns: minmax(100px, 1fr) minmax(45px, 1.1fr) 24px;
+    gap: 8px;
+  }
+}

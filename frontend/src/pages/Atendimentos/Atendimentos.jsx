@@ -61,7 +61,6 @@ function Atendimentos() {
         <StatCard icone="users" rotulo="Total de atendimentos" valor={resumo?.total} />
         <StatCard icone="check" rotulo="Realizados" valor={resumo?.realizados} />
         <StatCard icone="clock" rotulo="Agendados" valor={resumo?.agendados} tom="ambar" />
-        <StatCard icone="bars" rotulo="Atendimentos no mês" valor={resumo?.esteMes} tom="roxo" />
         <StatCard icone="clock" rotulo="Retornos pendentes" valor={retornosPendentes} tom="ambar" />
       </div>
 

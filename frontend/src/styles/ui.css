@@ -144,3 +144,17 @@ a.sidebar-item { display: block; text-decoration: none; box-sizing: border-box; 
   .acoes-atendimento { width: 100%; justify-content: stretch; }
   .acoes-atendimento .btn { flex: 1 1 100%; justify-content: center; }
 }
+.tom-azul {
+  background: #e5efff;
+  color: #2563b9;
+}
+
+.tom-amarelo {
+  background: #fff4d6;
+  color: #a66b08;
+}
+
+.tom-laranja {
+  background: #ffeadf;
+  color: #c45b24;
+}

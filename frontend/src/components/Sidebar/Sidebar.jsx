@@ -3,17 +3,18 @@ import { NavLink } from "react-router-dom";
 import logo from "../../assets/images/logo-proestudo.png";
 import { useAuth } from "../../contexts/useAuth";
 import { supabase } from "../../lib/supabase";
+import Icon from "../ui/Icon";
 import "./Sidebar.css";
 
 function Sidebar() {
   const { perfil } = useAuth();
 
   const paginas = [
-    { nome: "Visão geral", to: "/visaogeral" },
-    { nome: "Alunos", to: "/alunos" },
-    { nome: "Atendimentos", to: "/atendimentos" },
-    { nome: "Agenda", to: "/agenda" },
-    { nome: "Relatórios", to: "/relatorios" },
+    { nome: "Visão geral", to: "/visaogeral", icone: "home" },
+    { nome: "Alunos", to: "/alunos", icone: "users" },
+    { nome: "Atendimentos", to: "/atendimentos", icone: "check" },
+    { nome: "Agenda", to: "/agenda", icone: "calendar" },
+    { nome: "Relatórios", to: "/relatorios", icone: "bars" },
   ];
 
   // Gera as iniciais do nome para o avatar
@@ -55,7 +56,8 @@ function Sidebar() {
             end={pagina.end}
             className={({ isActive }) => `sidebar-item ${isActive ? "active" : ""}`}
           >
-            {pagina.nome}
+            <span className="sidebar-icon"><Icon nome={pagina.icone} tamanho={20} espessura={2.2} /></span>
+            <span>{pagina.nome}</span>
           </NavLink>
         ))}
       </nav>
