@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Modal, Field, Aviso } from "../../components/ui/Ui";
 import { cadastrarAluno, listarFormasIngresso } from "../../services/alunoService";
 import { useAsync } from "../../lib/useAsync";
@@ -13,6 +14,7 @@ function CadastrarAlunoModal({ cursos, onClose, onCriado }) {
   const [form, setForm] = useState(VAZIO);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const [existenteId, setExistenteId] = useState(null);
   const formas = useAsync(listarFormasIngresso, "formas").dados ?? [];
 
   const set = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }));
@@ -21,12 +23,14 @@ function CadastrarAlunoModal({ cursos, onClose, onCriado }) {
     e.preventDefault();
     setSalvando(true);
     setErro("");
+    setExistenteId(null);
     try {
       const { nome, nome_social, email, data_nascimento, ...vinculo } = form;
       await cadastrarAluno({ aluno: { nome, nome_social, email, data_nascimento }, vinculo });
       onCriado();
     } catch (err) {
       setErro(mensagemErro(err));
+      setExistenteId(err?.codigo === "ALUNO_JA_EXISTE" ? err.detalhes?.aluno_id ?? null : null);
       setSalvando(false);
     }
   }
@@ -66,7 +70,10 @@ function CadastrarAlunoModal({ cursos, onClose, onCriado }) {
             {formas.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
           </select>
         </Field>
-        <div className="col-2"><Aviso>{erro}</Aviso></div>
+        <div className="col-2">
+          <Aviso>{erro}</Aviso>
+          {existenteId && <Link to={`/alunos/${existenteId}`}>Abrir o cadastro existente</Link>}
+        </div>
         <div className="modal-acoes col-2">
           <button type="button" className="btn btn-secundario" onClick={onClose}>Cancelar</button>
           <button type="submit" className="btn btn-primario" disabled={salvando}>{salvando ? "Salvando…" : "Cadastrar"}</button>

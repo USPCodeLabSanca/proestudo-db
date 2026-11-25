@@ -1,16 +1,23 @@
-# React + Vite
+# ProEstudo — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface React + Vite. Todas as leituras e gravações de dados de alunos, acompanhamentos, atendimentos, agenda, catálogos e indicadores passam pela API Node em `/api/v1`.
 
-Currently, two official plugins are available:
+O frontend usa `@supabase/supabase-js` exclusivamente para Supabase Auth (login, sessão, logout e recuperação de senha). A URL do projeto e a anon key são obtidas em runtime por `GET /api/public-config`; não crie `.env` neste diretório. A anon key é pública e não substitui as políticas RLS. A chave `service_role` nunca deve ser enviada ao navegador.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Desenvolvimento local
 
-## React Compiler
+1. Inicie o backend em `http://localhost:3333` (consulte `../backend/README.md`).
+2. Instale e inicie o frontend:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+O `vite.config.js` encaminha `/api/*` para o backend local. Para produção, configure um rewrite/proxy do mesmo caminho para o endereço da API.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Comandos
+
+- `npm run dev`: servidor de desenvolvimento.
+- `npm run build`: build de produção.
+- `npm run lint`: ESLint.

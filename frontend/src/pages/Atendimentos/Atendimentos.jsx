@@ -7,6 +7,7 @@ import { useAsync } from "../../lib/useAsync";
 import { fmtData, fmtHora, iniciais } from "../../lib/format";
 import { mensagemErro } from "../../lib/erros";
 import { STATUS_ATENDIMENTO, MODALIDADE } from "../../lib/rotulos";
+import { formatarDuracaoMinutos } from "../../lib/horario";
 
 const LIMITE = 8;
 
@@ -55,7 +56,7 @@ function Atendimentos() {
           </div>
         }
       />
-      {sucesso && <Aviso tipo="sucesso">{sucesso === "agendar" ? "Atendimento agendado com sucesso." : "Atendimento registrado com sucesso."}</Aviso>}
+      {sucesso && <Aviso tipo="sucesso">{sucesso === "agendar" ? "Atendimento agendado com sucesso." : sucesso === "completar" ? "Atendimento atualizado com sucesso." : "Atendimento registrado com sucesso."}</Aviso>}
 
       <div className="stats">
         <StatCard icone="users" rotulo="Total de atendimentos" valor={resumo?.total} />
@@ -106,9 +107,17 @@ function Atendimentos() {
                       <td>{a.status === "agendado" ? <span className="muted">Ainda não realizado</span> : a.temas || "—"}</td>
                       <td><Badge tom={st.tom}>{st.rotulo}</Badge></td>
                       <td>
-                        <button type="button" className="btn-icone" onClick={() => setSelecionadoId(a.id)} aria-label={`Ver detalhes do atendimento de ${a.aluno_nome}`}>
-                          <Icon nome="eye" tamanho={18} />
-                        </button>
+                        <div className="acoes-linha">
+                          <button type="button" className="btn-icone" onClick={() => setSelecionadoId(a.id)} aria-label={`Ver detalhes do atendimento de ${a.aluno_nome}`}>
+                            <Icon nome="eye" tamanho={18} />
+                          </button>
+                          {(a.status === "agendado" || a.status === "realizado") && (
+                            <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => navigate(`/atendimentos/${a.id}/editar`)}
+                              aria-label={`${a.status === "agendado" ? "Completar" : "Editar"} atendimento de ${a.aluno_nome}`}>
+                              {a.status === "agendado" ? "Completar" : "Editar"}
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -137,10 +146,15 @@ function Atendimentos() {
                 <dt>Data e horário</dt><dd>{fmtData(sel.inicio)} · {fmtHora(sel.inicio).replace(":", "h")}</dd>
                 <dt>{sel.status === "agendado" ? "Profissional responsável" : "Profissional que realizou"}</dt><dd>{sel.atendente_nome}</dd>
                 <dt>Modalidade</dt><dd>{MODALIDADE[sel.modalidade]}</dd>
-                {sel.status === "realizado" && <><dt>Duração</dt><dd>{sel.duracao_minutos ? `${sel.duracao_minutos} min` : "—"}</dd><dt>Temas</dt><dd>{sel.temas || "—"}</dd></>}
+                {sel.status === "realizado" && <><dt>Duração</dt><dd>{formatarDuracaoMinutos(sel.duracao_minutos)}</dd><dt>Temas</dt><dd>{sel.temas || "—"}</dd></>}
                 <dt>Status</dt><dd><Badge tom={STATUS_ATENDIMENTO[sel.status].tom}>{STATUS_ATENDIMENTO[sel.status].rotulo}</Badge></dd>
                 {sel.retorno_status && <><dt>Retorno</dt><dd>{sel.retorno_status === "pendente" ? "Agendamento com retorno, mas sem data confirmada" : sel.retorno_status === "agendado" ? "Consulta de retorno agendada" : "Encerrado"}</dd></>}
               </dl>
+              {(sel.status === "agendado" || sel.status === "realizado") && (
+                <button type="button" className="btn btn-primario largo" onClick={() => navigate(`/atendimentos/${sel.id}/editar`)}>
+                  {sel.status === "agendado" ? "Completar atendimento" : "Editar registro"}
+                </button>
+              )}
               <button type="button" className="btn btn-secundario largo" onClick={() => navigate(`/alunos/${sel.aluno_id}`)}>
                 Ver prontuário do aluno
               </button>

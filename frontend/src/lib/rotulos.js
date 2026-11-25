@@ -27,3 +27,6 @@ export const MOTIVO_ENCERRAMENTO = {
   fim_do_periodo: "Fim do período",
   outro: "Outro",
 };
+
+export const PAPEL = { atendente: "Atendente", supervisor: "Supervisor", administrador: "Administrador" };
+export const VINCULO_EQUIPE = { estagiario: "Estagiário", bolsista: "Bolsista", voluntario: "Voluntário", docente: "Docente" };

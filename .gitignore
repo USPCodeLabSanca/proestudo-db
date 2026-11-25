@@ -21,3 +21,6 @@ desktop.ini
 # Editores
 .vscode/
 .idea/
+
+# Módulos
+node_modules/

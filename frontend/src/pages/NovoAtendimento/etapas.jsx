@@ -1,54 +1,102 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, Field, Badge, Aviso } from "../../components/ui/Ui";
 import Icon from "../../components/ui/Icon";
 import { buscarAlunosParaAtendimento } from "../../services/alunoService";
 import { iniciarAcompanhamento } from "../../services/atendimentoService";
 import { useAsync } from "../../lib/useAsync";
-import { fmtDataISO, hojeISO } from "../../lib/format";
+import { fmtData, fmtHora, fmtDataISO, hojeISO } from "../../lib/format";
 import { mensagemErro } from "../../lib/erros";
 import { MODALIDADE, FORMA_USO_MATERIAL, SITUACAO_ALUNO } from "../../lib/rotulos";
+import { calcularDuracaoMinutos, formatarDuracaoMinutos } from "../../lib/horario";
 
 function BuscaAluno({ onSelecionar }) {
   const [termo, setTermo] = useState("");
   const [aplicado, setAplicado] = useState("");
+  const [aberto, setAberto] = useState(false);
+  const caixaRef = useRef(null);
+
   useEffect(() => {
     const t = setTimeout(() => setAplicado(termo.trim()), 300);
     return () => clearTimeout(t);
   }, [termo]);
-  const { dados, erro } = useAsync(
-    () => (aplicado.length >= 2 ? buscarAlunosParaAtendimento(aplicado) : Promise.resolve([])),
-    aplicado,
+
+  useEffect(() => {
+    if (!aberto) return undefined;
+    const fecharAoClicarFora = (evento) => {
+      if (!caixaRef.current?.contains(evento.target)) setAberto(false);
+    };
+    document.addEventListener("pointerdown", fecharAoClicarFora);
+    return () => document.removeEventListener("pointerdown", fecharAoClicarFora);
+  }, [aberto]);
+
+  const { dados, erro, carregando } = useAsync(
+    () => {
+      if (!aberto || (aplicado.length > 0 && aplicado.length < 2)) return Promise.resolve([]);
+      return buscarAlunosParaAtendimento(aplicado);
+    },
+    `${aberto}:${aplicado}`,
   );
 
+  const atualizando = aplicado !== termo.trim();
+
+  function selecionar(aluno) {
+    setAberto(false);
+    setTermo("");
+    onSelecionar(aluno);
+  }
+
   return (
-    <>
+    <div className="busca-aluno" ref={caixaRef}>
       <div className="busca">
         <Icon nome="search" tamanho={18} />
-        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Buscar por nome ou matrícula…" aria-label="Buscar aluno" maxLength={100} autoFocus />
+        <input
+          value={termo}
+          onChange={(e) => setTermo(e.target.value)}
+          onFocus={() => setAberto(true)}
+          onClick={() => setAberto(true)}
+          onKeyDown={(e) => { if (e.key === "Escape") setAberto(false); }}
+          placeholder="Buscar por nome ou matrícula…"
+          aria-label="Buscar aluno"
+          aria-expanded={aberto}
+          aria-controls="sugestoes-alunos"
+          autoComplete="off"
+          maxLength={100}
+        />
       </div>
-      <Aviso>{erro && mensagemErro(erro)}</Aviso>
-      {aplicado.length >= 2 && dados && (
-        <ul className="resultados">
-          {dados.map((a) => (
-            <li key={a.id}>
-              <button type="button" onClick={() => onSelecionar(a)}>
-                <strong>{a.nome}</strong>
-                <small>{a.matricula ? `Matrícula ${a.matricula}` : "Sem matrícula"}{a.curso ? ` · ${a.curso}` : ""}</small>
-                <Badge tom={(SITUACAO_ALUNO[a.situacao] ?? SITUACAO_ALUNO.sem_acompanhamento).tom}>
-                  {(SITUACAO_ALUNO[a.situacao] ?? SITUACAO_ALUNO.sem_acompanhamento).rotulo}
-                </Badge>
-              </button>
+
+      {aberto && (
+        <ul className="resultados resultados-dropdown" id="sugestoes-alunos">
+          {atualizando || carregando ? (
+            <li className="vazio">Buscando alunos…</li>
+          ) : aplicado.length === 1 ? (
+            <li className="vazio">Digite pelo menos 2 caracteres para filtrar.</li>
+          ) : erro ? (
+            <li className="vazio">{mensagemErro(erro)}</li>
+          ) : dados?.length ? (
+            dados.map((a) => (
+              <li key={a.id}>
+                <button type="button" onClick={() => selecionar(a)}>
+                  <strong>{a.nome}</strong>
+                  <small>{a.matricula ? `Matrícula ${a.matricula}` : "Sem matrícula"}{a.curso ? ` · ${a.curso}` : ""}</small>
+                  <Badge tom={(SITUACAO_ALUNO[a.situacao] ?? SITUACAO_ALUNO.sem_acompanhamento).tom}>
+                    {(SITUACAO_ALUNO[a.situacao] ?? SITUACAO_ALUNO.sem_acompanhamento).rotulo}
+                  </Badge>
+                </button>
+              </li>
+            ))
+          ) : (
+            <li className="vazio">
+              {aplicado ? "Nenhum aluno encontrado. Cadastre-o em Alunos antes de registrar o atendimento." : "Nenhum aluno disponível para este perfil."}
             </li>
-          ))}
-          {!dados.length && <li className="vazio">Nenhum aluno encontrado. Cadastre-o em Alunos antes de registrar o atendimento.</li>}
+          )}
         </ul>
       )}
-    </>
+    </div>
   );
 }
 
 function NovoAcompanhamento({ alunoId, opcoes, membro, onCriado }) {
-  const [f, setF] = useState({ poloId: "", canalId: "", queixa: "" });
+  const [f, setF] = useState({ poloId: membro?.polo_id ? String(membro.polo_id) : "", canalId: "", queixa: "" });
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -139,10 +187,10 @@ export function Etapa2({ form, set, perfil, equipe }) {
           <input type="date" value={form.data} onChange={(e) => set({ data: e.target.value })} max={hojeISO()} />
         </Field>
         <Field rotulo="Hora de início" obrigatorio>
-          <input type="time" value={form.hora} onChange={(e) => set({ hora: e.target.value })} />
+          <input type="time" value={form.horaInicio} onChange={(e) => set({ horaInicio: e.target.value })} />
         </Field>
-        <Field rotulo="Duração (minutos)">
-          <input type="number" min="1" max="600" value={form.duracao} onChange={(e) => set({ duracao: e.target.value })} />
+        <Field rotulo="Hora de fim" obrigatorio>
+          <input type="time" min={form.horaInicio || undefined} value={form.horaFim} onChange={(e) => set({ horaFim: e.target.value })} />
         </Field>
         <Field rotulo="Modalidade" obrigatorio>
           <select value={form.modalidade} onChange={(e) => set({ modalidade: e.target.value })}>
@@ -225,8 +273,9 @@ export function Etapa3({ form, set, opcoes }) {
   );
 }
 
-export function Etapa4({ form, set, aluno, opcoes }) {
+export function Etapa4({ form, set, aluno, opcoes, retornoExistente }) {
   const nomesTemas = opcoes.temas.filter((t) => form.temaIds.includes(t.id)).map((t) => t.nome).join(", ");
+  const duracaoMinutos = calcularDuracaoMinutos(form.horaInicio, form.horaFim);
   const setEnc = (i, campo, valor) =>
     set({ encaminhamentos: form.encaminhamentos.map((e, j) => (j === i ? { ...e, [campo]: valor } : e)) });
   return (
@@ -240,20 +289,22 @@ export function Etapa4({ form, set, aluno, opcoes }) {
           ))}
         </fieldset>
         {form.precisaRetorno === true && <>
-          <fieldset className="chips">
+          {retornoExistente && <Aviso tipo="info">Já existe uma consulta de retorno agendada para {fmtData(retornoExistente.inicio)} às {fmtHora(retornoExistente.inicio)}. Nenhum novo agendamento será criado.</Aviso>}
+          {!retornoExistente && <fieldset className="chips">
             <legend>A próxima consulta já foi combinada com o aluno?</legend>
             {[["Sim, data confirmada", true], ["Não, precisamos combinar", false]].map(([rotulo, valor]) => (
               <button type="button" key={rotulo} className={form.retornoCombinado === valor ? "chip ativo" : "chip"} aria-pressed={form.retornoCombinado === valor} onClick={() => set({ retornoCombinado: valor })}>{rotulo}</button>
             ))}
-          </fieldset>
-          {form.retornoCombinado === true && <div className="form-grid tres">
+          </fieldset>}
+          {!retornoExistente && form.retornoCombinado === true && <div className="form-grid tres">
             <Field rotulo="Data do retorno" obrigatorio><input type="date" min={form.data} value={form.retornoData} onChange={(e) => set({ retornoData: e.target.value })} /></Field>
             <Field rotulo="Horário" obrigatorio><input type="time" value={form.retornoHora} onChange={(e) => set({ retornoHora: e.target.value })} /></Field>
             <Field rotulo="Modalidade" obrigatorio><select value={form.retornoModalidade} onChange={(e) => set({ retornoModalidade: e.target.value })}>{Object.entries(MODALIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
           </div>}
-          {form.retornoCombinado === false && <Aviso tipo="info">Agendamento com retorno, mas sem data confirmada. A pendência ficará com o profissional que realizou este atendimento.</Aviso>}
+          {!retornoExistente && form.retornoCombinado === false && <Aviso tipo="info">Agendamento com retorno, mas sem data confirmada. A pendência ficará com o profissional que realizou este atendimento.</Aviso>}
         </>}
-        {form.precisaRetorno === false && <Aviso tipo="info">Nenhuma pendência de retorno será criada. O retorno fica encerrado.</Aviso>}
+        {form.precisaRetorno === false && !retornoExistente && <Aviso tipo="info">Nenhuma pendência de retorno será criada. Como não há mais consultas, o acompanhamento será encerrado e o aluno aparecerá como "finalizado".</Aviso>}
+        {form.precisaRetorno === false && retornoExistente && <Aviso tipo="info">Há uma consulta já agendada para {fmtData(retornoExistente.inicio)}; o acompanhamento continuará ativo até ela acontecer.</Aviso>}
         <h3 className="subtitulo">Encaminhamentos</h3>
         {form.encaminhamentos.map((e, i) => (
           <div className="form-grid linha-enc" key={i}>
@@ -271,13 +322,15 @@ export function Etapa4({ form, set, aluno, opcoes }) {
       <Card titulo="Revisão">
         <dl className="lista-dados">
           <dt>Aluno</dt><dd>{aluno?.nome}</dd>
-          <dt>Data e hora</dt><dd>{fmtDataISO(form.data)} às {form.hora}</dd>
+          <dt>Data</dt><dd>{fmtDataISO(form.data)}</dd>
+          <dt>Horário</dt><dd>{form.horaInicio || "—"} às {form.horaFim || "—"}</dd>
+          <dt>Duração</dt><dd>{formatarDuracaoMinutos(duracaoMinutos)}</dd>
           <dt>Modalidade</dt><dd>{MODALIDADE[form.modalidade]}</dd>
           <dt>Situação</dt><dd>Realizado</dd>
           <dt>Temas</dt><dd>{nomesTemas || "—"}</dd>
           <dt>Intervenções</dt><dd>{Object.keys(form.intervencoes).length}</dd>
           <dt>Materiais</dt><dd>{Object.keys(form.materiais).length}</dd>
-          <dt>Retorno</dt><dd>{form.precisaRetorno == null ? "Não informado" : !form.precisaRetorno ? "Encerrado" : form.retornoCombinado ? "Agendado" : form.retornoCombinado === false ? "Pendente" : "A definir"}</dd>
+          <dt>Retorno</dt><dd>{form.precisaRetorno == null ? "Não informado" : !form.precisaRetorno ? "Encerrado" : form.retornoCombinado || retornoExistente ? "Agendado" : form.retornoCombinado === false ? "Pendente" : "A definir"}</dd>
         </dl>
       </Card>
     </>
