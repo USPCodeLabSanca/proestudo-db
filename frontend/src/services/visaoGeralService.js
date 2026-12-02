@@ -59,6 +59,13 @@ function limites(dataInicio, dataFim) {
 }
 
 export function resolverPeriodo(filtro) {
+  if (filtro.tipo === "primeiro-semestre" || filtro.tipo === "ano-todo") {
+    const ano = String(filtro.ano ?? "").padStart(4, "0");
+    const fim = filtro.tipo === "primeiro-semestre" ? "06-30" : "12-31";
+    const range = /^\d{4}$/.test(ano) ? limites(`${ano}-01-01`, `${ano}-${fim}`) : null;
+    return range ? { range } : { erro: "Informe um ano válido." };
+  }
+
   if (filtro.tipo === "personalizado") {
     if (!filtro.dataInicio || !filtro.dataFim) return { erro: "Informe as datas inicial e final do período." };
     const range = limites(filtro.dataInicio, filtro.dataFim);

@@ -18,7 +18,7 @@ export async function buscarMeuPerfil() {
   // Busca o perfil correspondente à conta autenticada
   const { data, error } = await supabase
     .from("membro_equipe")
-    .select("id, nome, email, papel")
+    .select("id, nome, email, papel, polo_id")
     .eq("auth_user_id", user.id)
     .single();
 
