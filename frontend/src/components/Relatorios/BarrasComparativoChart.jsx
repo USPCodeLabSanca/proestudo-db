@@ -1,15 +1,5 @@
+import { CORES_BARRAS } from "./coresRelatorio";
 import "./BarrasComparativoChart.css";
-
-// Cores e fonte em hex/valores reais (não var(--*)): assim o SVG é idêntico na tela
-// e quando exportado como PNG, onde o CSS da página não existe.
-export const CORES_BARRAS = {
-  principal: "#16734d",
-  secundaria: "#55ad83",
-  grade: "#edf2ef",
-  eixo: "#5f706a",
-  texto: "#1c2b27",
-  fonte: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-};
 
 const LARGURA = 700;
 const ALTURA = 300;

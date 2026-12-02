@@ -11,11 +11,11 @@ import Alunos from "./pages/Alunos/Alunos";
 import AlunoDetalhe from "./pages/AlunoDetalhe/AlunoDetalhe";
 import Atendimentos from "./pages/Atendimentos/Atendimentos";
 import NovoAtendimento from "./pages/NovoAtendimento/NovoAtendimento";
-import EmConstrucao from "./pages/EmConstrucao/EmConstrucao";
 import { useAuth } from "./contexts/useAuth";
 import RedefinirSenha from "./pages/RedefinirSenha/RedefinirSenha";
 import VisaoGeral from "./pages/VisaoGeral/VisaoGeral";
 import Agenda from "./pages/Agenda/Agenda";
+import Relatorios from "./pages/Relatorios/Relatorios";
 
 function RotaProtegida({ children }) {
   const { user, perfil, loading } = useAuth();
@@ -70,7 +70,7 @@ function App() {
         <Route path="/atendimentos" element={<Atendimentos />} />
         <Route path="/atendimentos/novo" element={<NovoAtendimento />} />
         <Route path="/agenda" element={<Agenda />} />
-        <Route path="/relatorios" element={<EmConstrucao titulo="Relatórios" />} />
+        <Route path="/relatorios" element={<Relatorios />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
