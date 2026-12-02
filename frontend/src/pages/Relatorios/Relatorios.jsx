@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PageHeader } from "../../components/ui/Ui";
 import BarrasComparativoChart from "../../components/Relatorios/BarrasComparativoChart";
 import { CORES_BARRAS } from "../../components/Relatorios/coresRelatorio";
 import { useAsync } from "../../lib/useAsync";
 import { hojeISO } from "../../lib/format";
+import { baixarSvgComoPng } from "../../lib/baixarPng";
 import { useAuth } from "../../contexts/useAuth";
 import { resolverPeriodo } from "../../services/visaoGeralService";
 import { listarPolos, estudantesAtendidosEAtendimentos } from "../../services/relatorioService";
@@ -14,6 +15,9 @@ const ANOS = Array.from({ length: 6 }, (_, i) => anoAtual - i);
 
 function Relatorios() {
   const { user, perfil } = useAuth();
+  const svgRef = useRef(null);
+  const [baixando, setBaixando] = useState(false);
+  const [erroPng, setErroPng] = useState(false);
   const polos = useAsync(listarPolos, "lista-polos");
   const [poloSelecionado, setPoloSelecionado] = useState("");
   const [filtro, setFiltro] = useState({ tipo: "ano-todo", ano: anoAtual });
@@ -32,6 +36,25 @@ function Relatorios() {
     { rotulo: "Estudantes atendidos", valor: grafico.dados.estudantes, cor: CORES_BARRAS.principal },
     { rotulo: "Atendimentos realizados", valor: grafico.dados.atendimentos, cor: CORES_BARRAS.secundaria },
   ];
+
+  const TITULO = "Estudantes atendidos × atendimentos realizados";
+  const nomePolo = polos.dados?.find((polo) => String(polo.id) === poloId)?.nome ?? "polo";
+  const rotuloPeriodo = filtro.tipo === "primeiro-semestre" ? `1º semestre de ${filtro.ano}` : `ano ${filtro.ano}`;
+
+  async function baixar() {
+    setBaixando(true);
+    setErroPng(false);
+    try {
+      await baixarSvgComoPng(svgRef.current, {
+        titulo: `${TITULO} · ${nomePolo} · ${rotuloPeriodo}`,
+        nomeArquivo: `relatorio-estudantes-atendimentos-${nomePolo}-${filtro.tipo}-${filtro.ano}.png`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9.-]+/g, "-"),
+      });
+    } catch {
+      setErroPng(true);
+    } finally {
+      setBaixando(false);
+    }
+  }
 
   return (
     <div className="visao-geral">
@@ -69,11 +92,15 @@ function Relatorios() {
         {polos.erro && <p className="visao-geral-status erro" role="alert">Não foi possível carregar a lista de polos.</p>}
         <div className="visao-geral-grafico">
           <div className="visao-geral-grafico-cabecalho">
-            <h2>Estudantes atendidos × atendimentos realizados</h2>
+            <h2>{TITULO}</h2>
+            <button type="button" className="btn btn-secundario" onClick={baixar} disabled={!dados || baixando}>
+              {baixando ? "Gerando..." : "Baixar PNG"}
+            </button>
           </div>
+          {erroPng && <p role="alert">Não foi possível gerar o PNG.</p>}
           {grafico.carregando ? <p>Carregando gráfico...</p>
             : grafico.erro ? <p role="alert">Não foi possível carregar o gráfico.</p>
-            : dados ? <BarrasComparativoChart dados={dados} ariaLabel="Estudantes atendidos e total de atendimentos realizados no período" mensagemVazia="Nenhum atendimento realizado neste período." />
+            : dados ? <BarrasComparativoChart svgRef={svgRef} dados={dados} ariaLabel="Estudantes atendidos e total de atendimentos realizados no período" mensagemVazia="Nenhum atendimento realizado neste período." />
             : <p className="visao-geral-vazio">Selecione um polo e um período.</p>}
         </div>
       </section>
