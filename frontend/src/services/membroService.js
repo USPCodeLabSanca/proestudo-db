@@ -1,44 +1,10 @@
-import { supabase } from "../lib/supabase";
+import { api } from "../lib/api";
 
-export async function buscarMeuPerfil() {
-  // Descobre quem está autenticado
-  const { data: { user }, error: authError } =
-    await supabase.auth.getUser();
+export function buscarMeuPerfil() { return api.get("/me"); }
+export function listarAtendentes() { return api.get("/equipe/atendentes"); }
 
-  if (authError) {
-    throw authError;
-  }
-
-  if (!user) {
-    throw new Error("Nenhum usuário autenticado.");
-  }
-
-  
-
-  // Busca o perfil correspondente à conta autenticada
-  const { data, error } = await supabase
-    .from("membro_equipe")
-    .select("id, nome, email, papel")
-    .eq("auth_user_id", user.id)
-    .single();
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
-}
-
-export async function listarAtendentes() {
-  const { data, error } = await supabase
-    .from("membro_equipe")
-    .select("id, nome")
-    .eq("papel", "atendente")
-    .order("nome");
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
-}
+// Gestão da equipe (somente administração)
+export function listarEquipeCompleta() { return api.get("/equipe"); }
+export function criarMembro(d) { return api.post("/equipe", d); }
+export function atualizarMembro(id, d) { return api.patch(`/equipe/${id}`, d); }
+export function excluirMembro(id) { return api.delete(`/equipe/${id}`); }

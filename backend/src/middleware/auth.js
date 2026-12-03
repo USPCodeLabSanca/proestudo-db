@@ -1,0 +1,34 @@
+import { clientePara } from "../lib/db.js";
+import { traduzir } from "../lib/traduzir.js";
+import { unauthorized, forbidden } from "../lib/errors.js";
+
+/**
+ * O frontend faz login no Supabase Auth e manda o token em "Authorization: Bearer".
+ * 1) o Supabase confirma que o token é válido;
+ * 2) o usuário precisa existir ATIVO em membro_equipe (a ligação é pelo e-mail, como no RLS do banco).
+ * req.db = cliente que age como o usuário; req.user = cadastro dele na equipe.
+ */
+export async function authenticate(req, _res, next) {
+  const [esquema, token] = (req.headers.authorization ?? "").split(" ");
+  if (esquema?.toLowerCase() !== "bearer" || !token) throw unauthorized();
+
+  const db = clientePara(token);
+  const { data, error } = await db.auth.getUser(token);
+  if (error || !data?.user?.email) throw unauthorized("Sessão inválida ou expirada");
+
+  const { data: membro, error: erroMembro } = await db
+    .from("membro_equipe")
+    .select("id, nome, email, papel, polo_id, vinculo")
+    .eq("email", data.user.email.toLowerCase())
+    .eq("ativo", true)
+    .maybeSingle();
+  if (erroMembro) throw traduzir(erroMembro);
+  if (!membro) throw forbidden("Seu usuário não está ativo na equipe do ProEstudo.");
+
+  req.db = db;
+  req.user = membro;
+  next();
+}
+
+export const requireRole = (...papeis) => (req, _res, next) =>
+  papeis.includes(req.user.papel) ? next() : next(forbidden());

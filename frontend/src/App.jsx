@@ -16,6 +16,7 @@ import { useAuth } from "./contexts/useAuth";
 import RedefinirSenha from "./pages/RedefinirSenha/RedefinirSenha";
 import VisaoGeral from "./pages/VisaoGeral/VisaoGeral";
 import Agenda from "./pages/Agenda/Agenda";
+import Equipe from "./pages/Equipe/Equipe";
 
 function RotaProtegida({ children }) {
   const { user, perfil, loading } = useAuth();
@@ -69,7 +70,9 @@ function App() {
         <Route path="/alunos/:id" element={<AlunoDetalhe />} />
         <Route path="/atendimentos" element={<Atendimentos />} />
         <Route path="/atendimentos/novo" element={<NovoAtendimento />} />
+        <Route path="/atendimentos/:id/editar" element={<NovoAtendimento />} />
         <Route path="/agenda" element={<Agenda />} />
+        <Route path="/equipe" element={<Equipe />} />
         <Route path="/relatorios" element={<EmConstrucao titulo="Relatórios" />} />
       </Route>
 

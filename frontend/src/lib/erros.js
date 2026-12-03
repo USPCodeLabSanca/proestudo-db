@@ -1,12 +1,7 @@
-// Converte erros da camada de serviços em mensagens para a tela.
-// Quando o backend existir, mapeie aqui os códigos de erro dele (ex.: 409 duplicado, 403 sem permissão).
+import { ApiError } from "./api";
+
+// Converte erros em mensagem para a tela. As mensagens do back-end já vêm em português e sem dados pessoais.
 export function mensagemErro(e) {
-  switch (e?.code) {
-    case "23505":
-      return "Já existe um registro com estes dados (por exemplo, o e-mail já está cadastrado).";
-    case "403":
-      return "Você não tem permissão para esta ação.";
-    default:
-      return "Não foi possível concluir a operação. Tente novamente.";
-  }
+  if (e instanceof ApiError) return e.mensagem;
+  return "Não foi possível concluir a operação. Tente novamente.";
 }

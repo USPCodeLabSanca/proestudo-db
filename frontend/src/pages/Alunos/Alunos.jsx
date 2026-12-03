@@ -84,8 +84,8 @@ function Alunos() {
 
       <div className="stats">
         <StatCard icone="users" rotulo="Total de alunos" valor={resumo?.total} />
-        <StatCard icone="check" rotulo="Em acompanhamento" valor={resumo?.emAcompanhamento} />
-        <StatCard icone="clock" rotulo="Aguardando retorno" valor={resumo?.aguardandoRetorno} />
+        <StatCard icone="check" rotulo="Consulta agendada" valor={resumo?.consultaAgendada} />
+        <StatCard icone="clock" rotulo="Aguardando agendamento" valor={resumo?.aguardandoAgendamento} />
         <StatCard icone="star" rotulo="Novos no mês" valor={resumo?.novosNoMes} tom="ambar" />
       </div>
 

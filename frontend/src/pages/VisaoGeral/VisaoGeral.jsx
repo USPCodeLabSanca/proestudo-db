@@ -12,7 +12,7 @@ import "./VisaoGeral.css";
 
 function VisaoGeral() {
   const { user, perfil } = useAuth();
-  const podeFiltrar = perfil?.papel === "administrador" || perfil?.papel === "supervisor";
+  const podeFiltrar = perfil?.papel === "administrador";
   const [atendenteSelecionado, setAtendenteSelecionado] = useState("todos");
   const atendenteFiltroEfetivo = perfil?.papel === "atendente" ? perfil.id : atendenteSelecionado;
   const [filtroPeriodo, setFiltroPeriodo] = useState({ tipo: "ultimos-7-dias", dataInicio: "", dataFim: "" });
