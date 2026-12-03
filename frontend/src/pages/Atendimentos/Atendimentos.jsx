@@ -111,12 +111,14 @@ function Atendimentos() {
                           <button type="button" className="btn-icone" onClick={() => setSelecionadoId(a.id)} aria-label={`Ver detalhes do atendimento de ${a.aluno_nome}`}>
                             <Icon nome="eye" tamanho={18} />
                           </button>
-                          {(a.status === "agendado" || a.status === "realizado") && (
-                            <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => navigate(`/atendimentos/${a.id}/editar`)}
-                              aria-label={`${a.status === "agendado" ? "Completar" : "Editar"} atendimento de ${a.aluno_nome}`}>
-                              {a.status === "agendado" ? "Completar" : "Editar"}
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            className="btn btn-secundario btn-pequeno"
+                            onClick={() => navigate(`/atendimentos/${a.id}/editar`)}
+                            aria-label={`Editar atendimento de ${a.aluno_nome}`}
+                          >
+                            Editar
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -150,11 +152,13 @@ function Atendimentos() {
                 <dt>Status</dt><dd><Badge tom={STATUS_ATENDIMENTO[sel.status].tom}>{STATUS_ATENDIMENTO[sel.status].rotulo}</Badge></dd>
                 {sel.retorno_status && <><dt>Retorno</dt><dd>{sel.retorno_status === "pendente" ? "Agendamento com retorno, mas sem data confirmada" : sel.retorno_status === "agendado" ? "Consulta de retorno agendada" : "Encerrado"}</dd></>}
               </dl>
-              {(sel.status === "agendado" || sel.status === "realizado") && (
-                <button type="button" className="btn btn-primario largo" onClick={() => navigate(`/atendimentos/${sel.id}/editar`)}>
-                  {sel.status === "agendado" ? "Completar atendimento" : "Editar registro"}
-                </button>
-              )}
+              <button
+                type="button"
+                className="btn btn-primario largo"
+                onClick={() => navigate(`/atendimentos/${sel.id}/editar`)}
+              >
+                Editar atendimento
+              </button>
               <button type="button" className="btn btn-secundario largo" onClick={() => navigate(`/alunos/${sel.aluno_id}`)}>
                 Ver prontuário do aluno
               </button>
