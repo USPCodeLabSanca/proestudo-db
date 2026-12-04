@@ -45,7 +45,7 @@ function Sidebar() {
     <aside className="sidebar">
 
       <div className="sidebar-logo">
-        <img src={logo} alt="Logo Pró-Estudo" />
+        <img src={logo} alt="Logo ProEstudo" />
       </div>
 
       <nav className="sidebar-navigation">

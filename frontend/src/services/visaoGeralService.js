@@ -17,6 +17,13 @@ function limites(de, ate) {
   return { dataInicio: de, dataFim: ate, inicio: inicioDiaSP(de), fim: inicioDiaSP(isoLocal(new Date(b.getTime() + DIA_MS))), dias: Math.round((b - a) / DIA_MS) + 1 };
 }
 export function resolverPeriodo(filtro) {
+  if (filtro.tipo === "primeiro-semestre" || filtro.tipo === "ano-todo") {
+    const ano = String(filtro.ano ?? "").padStart(4, "0");
+    const fim = filtro.tipo === "primeiro-semestre" ? "06-30" : "12-31";
+    const range = /^\d{4}$/.test(ano) ? limites(`${ano}-01-01`, `${ano}-${fim}`) : null;
+    return range ? { range } : { erro: "Informe um ano válido." };
+  }
+
   const hoje = hojeISO();
   if (filtro.tipo === "personalizado") {
     if (!filtro.dataInicio || !filtro.dataFim) return { erro: "Informe as datas inicial e final do período." };

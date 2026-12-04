@@ -33,7 +33,7 @@ function VisaoGeral() {
       <PageHeader
         caminho={["Visão geral"]}
         titulo="Visão geral"
-        subtitulo="Acompanhe os indicadores e atividades do Pró-Estudo."
+        subtitulo="Acompanhe os indicadores e atividades do ProEstudo."
         acao={
           <div className="visao-geral-acoes">
             <div className="visao-geral-filtro">
