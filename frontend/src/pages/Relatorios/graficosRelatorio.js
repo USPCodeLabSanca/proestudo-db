@@ -2,6 +2,7 @@ import { CORES_BARRAS } from "../../components/Relatorios/coresRelatorio";
 import {
   estudantesAtendidosEAtendimentos,
   atendimentosPorMes,
+  atendimentosPorStatus,
 } from "../../services/relatorioService";
 
 /**
@@ -49,6 +50,29 @@ export const GRAFICOS = [
         tituloX: "Mês",
         ariaLabel: "Atendimentos realizados em cada mês do período",
         mensagemVazia: "Nenhum atendimento realizado neste período.",
+      },
+    }),
+  },
+  {
+    numero: 5,
+    titulo: "Atendimentos por status",
+    slug: "atendimentos-por-status",
+    carregar: atendimentosPorStatus,
+    montar: (dados, { nomePolo, rotuloPeriodo }) => ({
+      tipo: "barras",
+      props: {
+        legenda: `Figura 5. Atendimentos agendados, realizados, faltas, reagendados e cancelados, ${nomePolo}, ${rotuloPeriodo}.`,
+        dados: [
+          { rotulo: "Agendados", valor: dados.agendados },
+          { rotulo: "Realizados", valor: dados.realizados },
+          { rotulo: "Faltas", valor: dados.faltas },
+          { rotulo: "Reagendados", valor: dados.reagendados },
+          { rotulo: "Cancelados", valor: dados.cancelados },
+        ],
+        tituloY: "Atendimentos",
+        tituloX: "Status do atendimento",
+        ariaLabel: "Quantidade de atendimentos de cada status no período",
+        mensagemVazia: "Nenhum atendimento neste período.",
       },
     }),
   },

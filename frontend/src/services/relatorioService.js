@@ -53,3 +53,18 @@ export async function atendimentosPorMes(poloId, range) {
     .map((linha) => ({ mes: linha.mes, valor: linha.atendimentos_realizados ?? 0 }))
     .sort(porTexto("mes"));
 }
+
+/**
+ * Relatório 5: atendimentos por status no período.
+ * → { agendados, realizados, faltas, reagendados, cancelados }
+ */
+export async function atendimentosPorStatus(poloId, range) {
+  const [linha] = await chamarRelatorio("relatorio_atendimentos_por_status", poloId, range);
+  return {
+    agendados: linha?.agendados ?? 0,
+    realizados: linha?.realizados ?? 0,
+    faltas: linha?.faltas ?? 0,
+    reagendados: linha?.reagendados ?? 0,
+    cancelados: linha?.cancelados ?? 0,
+  };
+}
