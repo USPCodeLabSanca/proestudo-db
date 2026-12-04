@@ -29,9 +29,11 @@ function BarrasAgrupadasChart({ categorias, series, ariaLabel, mensagemVazia, sv
   const larguraBarra = (faixa * FRACAO_BARRA) / quantidadeSeries;
   const yBase = calcularY(0);
 
+  // Chave no alto, centralizada se o gráfico cabe em 820; nos gráficos largos (com rolagem),
+  // alinhada ao início da área do gráfico para aparecer sem rolar.
   const largurasChave = listaSeries.map((serie) => QUADRADO + ESPACO_TEXTO + medirTexto(serie.nome));
   const larguraChave = largurasChave.reduce((soma, largura) => soma + largura, 0) + ESPACO_ITENS * Math.max(largurasChave.length - 1, 0);
-  const inicioChave = margem.esquerda + areaLargura / 2 - larguraChave / 2;
+  const inicioChave = layout.largo ? margem.esquerda : margem.esquerda + areaLargura / 2 - larguraChave / 2;
   const itensChave = listaSeries.map((serie, indice) => ({
     ...serie,
     x: inicioChave + largurasChave.slice(0, indice).reduce((soma, largura) => soma + largura + ESPACO_ITENS, 0),

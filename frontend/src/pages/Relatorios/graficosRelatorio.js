@@ -1,9 +1,29 @@
-import { CORES_BARRAS } from "../../components/Relatorios/coresRelatorio";
+import { CORES_BARRAS, CORES_SERIES } from "../../components/Relatorios/coresRelatorio";
 import {
   estudantesAtendidosEAtendimentos,
   atendimentosPorMes,
   atendimentosPorStatus,
+  agendadosRealizadosPorSemana,
 } from "../../services/relatorioService";
+
+/** Gráfico 7: atendentes presentes nos dados, na ordem do relatório (por nome). */
+function listarAtendentes(linhas) {
+  const vistos = new Map();
+  for (const linha of linhas) if (!vistos.has(linha.atendenteId)) vistos.set(linha.atendenteId, { id: linha.atendenteId, nome: linha.atendenteNome });
+  return [...vistos.values()];
+}
+
+/** Gráfico 7: soma agendados e realizados por semana (de um atendente ou de todos). */
+function somarPorSemana(linhas, atendenteId) {
+  const porSemana = new Map();
+  for (const linha of linhas) {
+    if (atendenteId && linha.atendenteId !== atendenteId) continue;
+    const total = porSemana.get(linha.semana) ?? { agendados: 0, realizados: 0 };
+    porSemana.set(linha.semana, { agendados: total.agendados + linha.agendados, realizados: total.realizados + linha.realizados });
+  }
+  const semanas = [...porSemana.keys()].sort();
+  return { semanas, agendados: semanas.map((semana) => porSemana.get(semana).agendados), realizados: semanas.map((semana) => porSemana.get(semana).realizados) };
+}
 
 /**
  * Gráficos da tela de Relatórios, com a numeração da lista do relatório anual do ProEstudo
@@ -75,5 +95,32 @@ export const GRAFICOS = [
         mensagemVazia: "Nenhum atendimento neste período.",
       },
     }),
+  },
+  {
+    numero: 7,
+    titulo: "Agendados × realizados por semana, por estagiário",
+    slug: "agendados-realizados-por-semana",
+    carregar: agendadosRealizadosPorSemana,
+    estagiarios: listarAtendentes,
+    montar: (dados, { nomePolo, rotuloPeriodo, estagiarioId, nomeEstagiario }) => {
+      const { semanas, agendados, realizados } = somarPorSemana(dados, estagiarioId);
+      const quem = nomeEstagiario || "todos os estagiários";
+      return {
+        tipo: "periodo",
+        props: {
+          legenda: `Figura 7. Atendimentos agendados (todos os marcados na semana) e realizados por semana, ${quem}, ${nomePolo}, ${rotuloPeriodo}.`,
+          granularidade: "semana",
+          periodos: semanas,
+          series: [
+            { nome: "Agendados", valores: agendados, cor: CORES_SERIES.cinza },
+            { nome: "Realizados", valores: realizados, cor: CORES_SERIES.preto },
+          ],
+          tituloY: "Atendimentos",
+          tituloX: "Semana (início)",
+          ariaLabel: `Atendimentos agendados e realizados por semana, ${quem}`,
+          mensagemVazia: "Nenhum atendimento neste período.",
+        },
+      };
+    },
   },
 ].sort((a, b) => a.numero - b.numero);

@@ -68,3 +68,21 @@ export async function atendimentosPorStatus(poloId, range) {
     cancelados: linha?.cancelados ?? 0,
   };
 }
+
+/**
+ * Relatório 7: agendados (todos os marcados, qualquer status) × realizados por semana, por atendente.
+ * Inclui semanas com 0. Semana = data da segunda-feira.
+ * → [{ atendenteId, atendenteNome, semana: "YYYY-MM-DD", agendados, realizados }]
+ */
+export async function agendadosRealizadosPorSemana(poloId, range) {
+  const linhas = await chamarRelatorio("relatorio_agendados_realizados_por_semana", poloId, range);
+  return linhas
+    .map((linha) => ({
+      atendenteId: linha.atendente_id,
+      atendenteNome: linha.atendente_nome,
+      semana: linha.semana,
+      agendados: linha.agendados ?? 0,
+      realizados: linha.realizados ?? 0,
+    }))
+    .sort((a, b) => a.atendenteNome.localeCompare(b.atendenteNome, "pt-BR") || a.atendenteId.localeCompare(b.atendenteId) || a.semana.localeCompare(b.semana));
+}
