@@ -4,6 +4,7 @@ import {
   atendimentosPorMes,
   atendimentosPorStatus,
   agendadosRealizadosPorSemana,
+  solicitacoesPorMes,
 } from "../../services/relatorioService";
 
 /** Gráfico 7: atendentes presentes nos dados, na ordem do relatório (por nome). */
@@ -70,6 +71,25 @@ export const GRAFICOS = [
         tituloX: "Mês",
         ariaLabel: "Atendimentos realizados em cada mês do período",
         mensagemVazia: "Nenhum atendimento realizado neste período.",
+      },
+    }),
+  },
+  {
+    numero: 3,
+    titulo: "Solicitações recebidas por mês",
+    slug: "solicitacoes-por-mes",
+    carregar: solicitacoesPorMes,
+    montar: (dados, { nomePolo, rotuloPeriodo }) => ({
+      tipo: "periodo",
+      props: {
+        legenda: `Figura 3. Solicitações de atendimento recebidas por mês, ${nomePolo}, ${rotuloPeriodo}.`,
+        granularidade: "mes",
+        periodos: dados.map((linha) => linha.mes),
+        valores: dados.map((linha) => linha.valor),
+        tituloY: "Solicitações recebidas",
+        tituloX: "Mês",
+        ariaLabel: "Solicitações recebidas em cada mês do período",
+        mensagemVazia: "Nenhuma solicitação recebida neste período.",
       },
     }),
   },

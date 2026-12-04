@@ -86,3 +86,14 @@ export async function agendadosRealizadosPorSemana(poloId, range) {
     }))
     .sort((a, b) => a.atendenteNome.localeCompare(b.atendenteNome, "pt-BR") || a.atendenteId.localeCompare(b.atendenteId) || a.semana.localeCompare(b.semana));
 }
+
+/**
+ * Relatório 3: solicitações recebidas por mês, qualquer status (inclui meses com 0).
+ * → [{ mes: "YYYY-MM-DD", valor }] em ordem cronológica
+ */
+export async function solicitacoesPorMes(poloId, range) {
+  const linhas = await chamarRelatorio("relatorio_solicitacoes_por_mes", poloId, range);
+  return linhas
+    .map((linha) => ({ mes: linha.mes, valor: linha.solicitacoes ?? 0 }))
+    .sort(porTexto("mes"));
+}
