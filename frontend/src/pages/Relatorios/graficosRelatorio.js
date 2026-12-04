@@ -245,4 +245,12 @@ export const GRAFICOS = [
     tituloX: "Ano de ingresso",
     ordem: "numerica",
   }),
+  graficoPerfil({
+    numero: 17,
+    titulo: "Estudantes atendidos por forma de ingresso",
+    slug: "perfil-forma-ingresso",
+    dimensao: "formaIngresso",
+    frase: "Estudantes atendidos por forma de ingresso",
+    tituloX: "Forma de ingresso",
+  }),
 ].sort((a, b) => a.numero - b.numero);
