@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
+# Configuração fica no backend; não versionar env local
+.env*
+!.env.example

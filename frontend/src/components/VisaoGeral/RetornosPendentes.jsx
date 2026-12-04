@@ -16,6 +16,7 @@ function RetornosPendentes({ dados, mostrarResponsavel = false }) {
                 <strong>{item.nome}</strong>
                 <span>Último atendimento: {fmtData(item.ultimoAtendimento)}</span>
               </div>
+              <Link className="retornos-agendar" to={`/atendimentos/novo?tipo=agendar&aluno=${item.alunoId}`}>Agendar retorno</Link>
               {mostrarResponsavel && item.responsavel && <span className="retornos-responsavel">{item.responsavel}</span>}
             </li>
           ))}

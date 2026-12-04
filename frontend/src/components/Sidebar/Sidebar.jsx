@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import logo from "../../assets/images/logo-proestudo.png";
 import { useAuth } from "../../contexts/useAuth";
@@ -15,6 +14,7 @@ function Sidebar() {
     { nome: "Atendimentos", to: "/atendimentos", icone: "check" },
     { nome: "Agenda", to: "/agenda", icone: "calendar" },
     { nome: "Relatórios", to: "/relatorios", icone: "bars" },
+    ...(perfil?.papel === "administrador" ? [{ nome: "Equipe", to: "/equipe", icone: "user" }] : []),
   ];
 
   // Gera as iniciais do nome para o avatar

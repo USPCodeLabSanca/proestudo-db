@@ -24,12 +24,13 @@ Hoje os atendimentos são registrados em formulários do Google, com um formulá
 | Camada | Ferramenta |
 | --- | --- |
 | Banco de dados | PostgreSQL, hospedado no Supabase (região São Paulo) |
-| Login, API e regras de acesso | Supabase (Auth, API e RLS), sem servidor próprio |
-| Interface das estagiárias | Front-end próprio em React + Vite |
+| Autenticação | Supabase Auth |
+| API e regras de acesso | Backend Node.js + Express, com RLS do Supabase |
+| Interface | React + Vite |
 | Hospedagem do front | Vercel (planejado) |
 | Relatórios | Power BI |
 
-> O NocoDB fazia parte da stack original, mas saiu em novembro/2026 por falta de onde hospedá-lo. O front próprio fala direto com o Supabase.
+O frontend não consulta tabelas do Supabase diretamente. Login e recuperação de senha usam Supabase Auth; operações e leituras de dados passam pela API. A chave `service_role` não é utilizada.
 
 ## Estrutura do repositório
 
@@ -47,29 +48,29 @@ relatorios/        arquivos de dashboard e relatório (Power BI)
 
 ![Modelo de dados](modelagem/schema_bd_proestudo.webp)
 
-## Como rodar o front-end
+## Como executar localmente
 
-Pré-requisito: [Node.js](https://nodejs.org/) instalado.
+Pré-requisitos: Node.js 20+ e acesso ao projeto Supabase.
+
+1. Aplique as migrations de `supabase/migrations/` em ordem.
+2. Configure `backend/.env` a partir de `backend/.env.example`, preenchendo `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `CORS_ORIGINS=http://localhost:5173`.
+3. Inicie a API:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+4. Em outro terminal, inicie o frontend (não é necessário criar `.env` nele):
 
 ```bash
 cd frontend
 npm install
-```
-
-Crie um arquivo `frontend/.env` com as chaves do projeto no Supabase (botão **Connect** no painel do projeto). Peça acesso ao projeto pra liderança se ainda não tiver.
-
-```
-VITE_SUPABASE_URL=...
-VITE_SUPABASE_ANON_KEY=...
-```
-
-Depois:
-
-```bash
 npm run dev
 ```
 
-O endereço local aparece no terminal (normalmente `http://localhost:5173`).
+O Vite encaminha `/api` para o backend local. A configuração pública necessária ao Supabase Auth é fornecida pela API em runtime; nenhuma chave privada é enviada ao navegador.
 
 ## Status
 
@@ -78,19 +79,16 @@ O endereço local aparece no terminal (normalmente `http://localhost:5173`).
 **Pronto**
 - Banco criado no Supabase, com RLS ligado em todas as tabelas
 - Catálogos populados (cursos, temas, intervenções etc.)
-- Login, sessão e recuperação de senha no front
-- Telas de alunos (lista, detalhe, cadastro) e de atendimentos (lista, novo atendimento), ainda com dados fictícios em memória
+- Backend REST com autenticação por token, validação, auditoria e acesso ao banco sob o contexto do usuário
+- Telas de alunos, atendimentos, agenda e visão geral integradas à API
 
 **Próximos passos**
-- Ligar as telas de alunos e atendimentos ao Supabase (hoje usam `frontend/src/services/mock`)
-- Regras de acesso (policies de RLS) por papel e por polo
-- Publicar o front na Vercel
-- Subir as migrations do banco para `modelagem/`
+- Aplicar e validar as migrations no projeto Supabase real
+- Publicar frontend e backend
 - Conectar o Power BI ao banco
 
 **Em definição com o ProEstudo**
 - Hospedagem definitiva e quem contrata
-- Quem pode ver os dados de quem
 - Quem mantém o sistema depois do Dev.Boost
 
 ## Regras do repositório
@@ -98,7 +96,7 @@ O endereço local aparece no terminal (normalmente `http://localhost:5173`).
 O ProEstudo lida com dados sensíveis de estudantes (saúde mental, identidade de gênero, orientação sexual, situação socioeconômica), protegidos pela LGPD e pelo sigilo profissional da Psicologia. Por isso:
 
 1. **Só dados fictícios.** Nenhum dado real de aluno entra aqui, nem anonimizado, nem "só pra testar".
-2. **Nenhuma chave ou senha no código.** Credenciais ficam no arquivo `.env`, que já está no `.gitignore`. A chave `service_role` do Supabase nunca vai pro front.
+2. **Nenhuma chave ou senha no código.** Credenciais do servidor ficam em `backend/.env`, ignorado pelo Git. A chave `service_role` do Supabase nunca vai pro front.
 3. **Nenhum documento interno do ProEstudo.** Relatórios, prints de formulários preenchidos e resumos de caso ficam fora do repositório.
 4. **Arquivos `.pbix` guardam uma cópia dos dados.** Só commitar os que foram feitos com dados fictícios.
 5. **Nunca usar "Publish to web" no Power BI**, porque ele gera um link público.

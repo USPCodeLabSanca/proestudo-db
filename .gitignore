@@ -3,9 +3,6 @@
 .env.*
 !.env.example
 
-# Dados reais (nunca devem entrar no repositório)
-dados-reais/
-
 # Python
 __pycache__/
 *.pyc
@@ -21,3 +18,6 @@ desktop.ini
 # Editores
 .vscode/
 .idea/
+
+# Módulos
+node_modules/

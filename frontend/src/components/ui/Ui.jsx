@@ -108,3 +108,20 @@ export function Modal({ titulo, onClose, children }) {
     </div>
   );
 }
+
+/** Janela de confirmação para ações que não podem ser desfeitas. */
+export function Confirmar({ titulo, children, rotuloConfirmar = "Confirmar", perigo = false, ocupado = false, erro = "", onConfirmar, onClose }) {
+  return (
+    <Modal titulo={titulo} onClose={onClose}>
+      <div className="form-grid">
+        <div className="col-2">{children}<Aviso>{erro}</Aviso></div>
+        <div className="modal-acoes col-2">
+          <button type="button" className="btn btn-secundario" onClick={onClose} disabled={ocupado}>Cancelar</button>
+          <button type="button" className={perigo ? "btn btn-perigo" : "btn btn-primario"} onClick={onConfirmar} disabled={ocupado}>
+            {ocupado ? "Aguarde…" : rotuloConfirmar}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}

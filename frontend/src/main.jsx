@@ -4,6 +4,9 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 import { AuthProvider } from "./contexts/AuthContext";
+import { inicializarSupabase } from "./lib/supabase";
+
+await inicializarSupabase();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
