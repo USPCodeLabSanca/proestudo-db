@@ -97,3 +97,14 @@ export async function solicitacoesPorMes(poloId, range) {
     .map((linha) => ({ mes: linha.mes, valor: linha.solicitacoes ?? 0 }))
     .sort(porTexto("mes"));
 }
+
+/**
+ * Relatório 8: quantos estudantes tiveram 1, 2, 3... atendimentos realizados (de 1 até o máximo).
+ * → [{ atendimentos, estudantes }] em ordem crescente de atendimentos
+ */
+export async function estudantesPorQuantidadeDeAtendimentos(poloId, range) {
+  const linhas = await chamarRelatorio("relatorio_estudantes_por_qtd_atendimentos", poloId, range);
+  return linhas
+    .map((linha) => ({ atendimentos: linha.atendimentos, estudantes: linha.estudantes ?? 0 }))
+    .sort((a, b) => a.atendimentos - b.atendimentos);
+}

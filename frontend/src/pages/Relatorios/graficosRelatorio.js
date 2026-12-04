@@ -5,6 +5,7 @@ import {
   atendimentosPorStatus,
   agendadosRealizadosPorSemana,
   solicitacoesPorMes,
+  estudantesPorQuantidadeDeAtendimentos,
 } from "../../services/relatorioService";
 
 /** Gráfico 7: atendentes presentes nos dados, na ordem do relatório (por nome). */
@@ -142,5 +143,22 @@ export const GRAFICOS = [
         },
       };
     },
+  },
+  {
+    numero: 8,
+    titulo: "Estudantes por quantidade de atendimentos realizados",
+    slug: "estudantes-por-quantidade-de-atendimentos",
+    carregar: estudantesPorQuantidadeDeAtendimentos,
+    montar: (dados, { nomePolo, rotuloPeriodo }) => ({
+      tipo: "barras",
+      props: {
+        legenda: `Figura 8. Número de estudantes por quantidade de atendimentos realizados no período, ${nomePolo}, ${rotuloPeriodo}.`,
+        dados: dados.map((linha) => ({ chave: String(linha.atendimentos), rotulo: String(linha.atendimentos), valor: linha.estudantes })),
+        tituloY: "Estudantes",
+        tituloX: "Atendimentos realizados por estudante",
+        ariaLabel: "Quantos estudantes tiveram 1, 2, 3 ou mais atendimentos realizados no período",
+        mensagemVazia: "Nenhum atendimento realizado neste período.",
+      },
+    }),
   },
 ].sort((a, b) => a.numero - b.numero);
