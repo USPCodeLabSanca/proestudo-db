@@ -28,3 +28,28 @@ export async function estudantesAtendidosEAtendimentos(poloId, range) {
     atendimentos: linha?.atendimentos_realizados ?? 0,
   };
 }
+
+/** Chama uma função relatorio_* (polo + período) e devolve sempre uma lista de linhas. */
+async function chamarRelatorio(funcao, poloId, range) {
+  const { data, error } = await supabase.rpc(funcao, {
+    p_polo_id: Number(poloId),
+    p_inicio: range.inicio,
+    p_fim: range.fim,
+  });
+  if (error) throw error;
+  if (Array.isArray(data)) return data;
+  return data ? [data] : [];
+}
+
+const porTexto = (campo) => (a, b) => String(a[campo]).localeCompare(String(b[campo]));
+
+/**
+ * Relatório 2: atendimentos realizados por mês (inclui meses com 0).
+ * → [{ mes: "YYYY-MM-DD", valor }] em ordem cronológica
+ */
+export async function atendimentosPorMes(poloId, range) {
+  const linhas = await chamarRelatorio("relatorio_atendimentos_por_mes", poloId, range);
+  return linhas
+    .map((linha) => ({ mes: linha.mes, valor: linha.atendimentos_realizados ?? 0 }))
+    .sort(porTexto("mes"));
+}

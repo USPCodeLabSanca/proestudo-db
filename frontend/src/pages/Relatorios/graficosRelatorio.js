@@ -1,5 +1,8 @@
 import { CORES_BARRAS } from "../../components/Relatorios/coresRelatorio";
-import { estudantesAtendidosEAtendimentos } from "../../services/relatorioService";
+import {
+  estudantesAtendidosEAtendimentos,
+  atendimentosPorMes,
+} from "../../services/relatorioService";
 
 /**
  * Gráficos da tela de Relatórios, com a numeração da lista do relatório anual do ProEstudo
@@ -30,4 +33,23 @@ export const GRAFICOS = [
       },
     }),
   },
-];
+  {
+    numero: 2,
+    titulo: "Atendimentos realizados por mês",
+    slug: "atendimentos-por-mes",
+    carregar: atendimentosPorMes,
+    montar: (dados, { nomePolo, rotuloPeriodo }) => ({
+      tipo: "periodo",
+      props: {
+        legenda: `Figura 2. Atendimentos realizados por mês, ${nomePolo}, ${rotuloPeriodo}.`,
+        granularidade: "mes",
+        periodos: dados.map((linha) => linha.mes),
+        valores: dados.map((linha) => linha.valor),
+        tituloY: "Atendimentos realizados",
+        tituloX: "Mês",
+        ariaLabel: "Atendimentos realizados em cada mês do período",
+        mensagemVazia: "Nenhum atendimento realizado neste período.",
+      },
+    }),
+  },
+].sort((a, b) => a.numero - b.numero);
