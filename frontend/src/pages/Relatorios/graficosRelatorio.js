@@ -7,6 +7,8 @@ import {
   solicitacoesPorMes,
   estudantesPorQuantidadeDeAtendimentos,
   principaisTemas,
+  perfilEstudantes,
+  NAO_INFORMADO,
 } from "../../services/relatorioService";
 
 /** Gráfico 7: atendentes presentes nos dados, na ordem do relatório (por nome). */
@@ -26,6 +28,50 @@ function somarPorSemana(linhas, atendenteId) {
   }
   const semanas = [...porSemana.keys()].sort();
   return { semanas, agendados: semanas.map((semana) => porSemana.get(semana).agendados), realizados: semanas.map((semana) => porSemana.get(semana).realizados) };
+}
+
+/**
+ * Perfil: ordem das categorias no gráfico. "Não informado" sempre por último (só se houver).
+ *   ordem "frequencia": mais estudantes primeiro, empate em ordem alfabética;
+ *   ordem "numerica": rótulos numéricos em ordem crescente (ex.: ano de ingresso);
+ *   categorias [...]: ordem fixa; com mostrarZeros, as categorias sem estudante aparecem com 0.
+ */
+function ordenarPerfil(linhas, { ordem = "frequencia", categorias, mostrarZeros = false }) {
+  const informadas = linhas.filter((linha) => linha.categoria !== NAO_INFORMADO && linha.estudantes > 0);
+  const naoInformado = linhas.find((linha) => linha.categoria === NAO_INFORMADO);
+  let lista;
+  if (categorias) {
+    const fixas = categorias
+      .map((categoria) => informadas.find((linha) => linha.categoria === categoria) ?? { categoria, estudantes: 0 })
+      .filter((linha) => mostrarZeros || linha.estudantes > 0);
+    lista = [...fixas, ...informadas.filter((linha) => !categorias.includes(linha.categoria))];
+  } else if (ordem === "numerica") {
+    lista = [...informadas].sort((a, b) => Number(a.categoria) - Number(b.categoria));
+  } else {
+    lista = [...informadas].sort((a, b) => b.estudantes - a.estudantes || a.categoria.localeCompare(b.categoria, "pt-BR"));
+  }
+  return naoInformado?.estudantes > 0 ? [...lista, naoInformado] : lista;
+}
+
+/** Monta a definição de um gráfico de perfil (estudantes distintos com atendimento realizado). */
+function graficoPerfil({ numero, titulo, slug, dimensao, descricao, tituloX, ...ordenacao }) {
+  return {
+    numero,
+    titulo,
+    slug,
+    carregar: (poloId, range) => perfilEstudantes(dimensao, poloId, range),
+    montar: (dados, { nomePolo, rotuloPeriodo }) => ({
+      tipo: "barras",
+      props: {
+        legenda: `Figura ${numero}. Estudantes atendidos por ${descricao}, ${nomePolo}, ${rotuloPeriodo}.`,
+        dados: ordenarPerfil(dados, ordenacao).map((linha) => ({ rotulo: linha.categoria, valor: linha.estudantes })),
+        tituloY: "Estudantes",
+        tituloX,
+        ariaLabel: `Estudantes com atendimento realizado no período, por ${descricao}`,
+        mensagemVazia: "Nenhum estudante atendido neste período.",
+      },
+    }),
+  };
 }
 
 /**
@@ -179,4 +225,12 @@ export const GRAFICOS = [
       },
     }),
   },
+  graficoPerfil({
+    numero: 15,
+    titulo: "Estudantes atendidos por centro/instituto",
+    slug: "perfil-centro-instituto",
+    dimensao: "unidade",
+    descricao: "centro/instituto",
+    tituloX: "Centro/instituto",
+  }),
 ].sort((a, b) => a.numero - b.numero);

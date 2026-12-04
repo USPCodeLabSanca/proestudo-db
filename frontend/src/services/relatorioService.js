@@ -119,3 +119,22 @@ export async function principaisTemas(poloId, range) {
     .map((linha) => ({ tema: linha.tema, atendimentos: linha.atendimentos ?? 0 }))
     .sort((a, b) => b.atendimentos - a.atendimentos || a.tema.localeCompare(b.tema, "pt-BR"));
 }
+
+/** Rótulo que as funções de perfil usam para valor nulo. */
+export const NAO_INFORMADO = "Não informado";
+
+// Perfil dos estudantes atendidos (com pelo menos 1 atendimento realizado no período):
+// uma função SQL por dimensão, todas devolvendo (categoria, estudantes).
+const FUNCOES_PERFIL = {
+  unidade: "relatorio_perfil_unidade_academica",
+};
+
+/**
+ * Relatórios de perfil (gráfico 15 e seguintes): estudantes distintos atendidos por categoria.
+ * dimensao: chave de FUNCOES_PERFIL. A ordem de exibição fica com a tela.
+ * → [{ categoria, estudantes }]
+ */
+export async function perfilEstudantes(dimensao, poloId, range) {
+  const linhas = await chamarRelatorio(FUNCOES_PERFIL[dimensao], poloId, range);
+  return linhas.map((linha) => ({ categoria: linha.categoria ?? NAO_INFORMADO, estudantes: linha.estudantes ?? 0 }));
+}
