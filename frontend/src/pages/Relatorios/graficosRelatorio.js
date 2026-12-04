@@ -1,0 +1,33 @@
+import { CORES_BARRAS } from "../../components/Relatorios/coresRelatorio";
+import { estudantesAtendidosEAtendimentos } from "../../services/relatorioService";
+
+/**
+ * Gráficos da tela de Relatórios, com a numeração da lista do relatório anual do ProEstudo
+ * (é o N da legenda "Figura N.").
+ *
+ * Cada item:
+ *   carregar(poloId, range) → Promise com os números agregados (relatorioService);
+ *   montar(dados, contexto) → { tipo, props }: tipo "barras" | "agrupadas" | "periodo" escolhe o
+ *     componente em components/Relatorios; contexto = { nomePolo, rotuloPeriodo, estagiarioId, nomeEstagiario };
+ *   estagiarios(dados) (opcional) → [{ id, nome }]: liga o filtro "Estagiário" da tela.
+ */
+export const GRAFICOS = [
+  {
+    numero: 1,
+    titulo: "Estudantes atendidos × atendimentos realizados",
+    slug: "estudantes-atendimentos",
+    carregar: estudantesAtendidosEAtendimentos,
+    montar: (dados, { nomePolo, rotuloPeriodo }) => ({
+      tipo: "barras",
+      props: {
+        legenda: `Figura 1. Estudantes atendidos e atendimentos realizados, ${nomePolo}, ${rotuloPeriodo}.`,
+        dados: [
+          { rotulo: "Estudantes atendidos", valor: dados.estudantes, cor: CORES_BARRAS.principal },
+          { rotulo: "Atendimentos realizados", valor: dados.atendimentos, cor: CORES_BARRAS.secundaria },
+        ],
+        ariaLabel: "Estudantes atendidos e total de atendimentos realizados no período",
+        mensagemVazia: "Nenhum atendimento realizado neste período.",
+      },
+    }),
+  },
+];

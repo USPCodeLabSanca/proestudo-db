@@ -10,3 +10,10 @@ export const CORES_BARRAS = {
   fundo: "#ffffff",
   fonte: "Arial, Helvetica, sans-serif",
 };
+
+// Tons das séries nos gráficos de barras agrupadas (preto e cinzas, como no relatório).
+export const CORES_SERIES = {
+  preto: "#000000",
+  cinza: "#7f7f7f",
+  cinzaClaro: "#bfbfbf",
+};

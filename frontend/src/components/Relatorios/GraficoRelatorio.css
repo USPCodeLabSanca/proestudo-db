@@ -15,6 +15,15 @@
   overflow: visible;
 }
 
+/* Gráficos com muitas barras (ex.: semanas do ano): o SVG fica no tamanho real e a área rola na horizontal. */
+.barras-chart-rolagem {
+  overflow-x: auto;
+}
+
+.barras-chart-rolagem .barras-chart-svg {
+  max-width: none;
+}
+
 .barras-chart-legenda {
   margin: 0;
   text-align: center;
