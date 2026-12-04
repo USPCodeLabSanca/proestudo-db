@@ -129,6 +129,7 @@ const FUNCOES_PERFIL = {
   unidade: "relatorio_perfil_unidade_academica",
   anoIngresso: "relatorio_perfil_ano_ingresso",
   formaIngresso: "relatorio_perfil_forma_ingresso",
+  canal: "relatorio_perfil_canal_divulgacao",
 };
 
 /**

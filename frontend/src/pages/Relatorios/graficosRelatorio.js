@@ -253,4 +253,12 @@ export const GRAFICOS = [
     frase: "Estudantes atendidos por forma de ingresso",
     tituloX: "Forma de ingresso",
   }),
+  graficoPerfil({
+    numero: 19,
+    titulo: "Como os estudantes atendidos conheceram o ProEstudo",
+    slug: "perfil-como-conheceu",
+    dimensao: "canal",
+    frase: "Como os estudantes atendidos conheceram o ProEstudo",
+    tituloX: "Como conheceu o ProEstudo",
+  }),
 ].sort((a, b) => a.numero - b.numero);
