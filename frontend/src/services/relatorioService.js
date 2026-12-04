@@ -130,6 +130,7 @@ const FUNCOES_PERFIL = {
   anoIngresso: "relatorio_perfil_ano_ingresso",
   formaIngresso: "relatorio_perfil_forma_ingresso",
   canal: "relatorio_perfil_canal_divulgacao",
+  outraGraduacao: "relatorio_perfil_outra_graduacao",
 };
 
 /**
