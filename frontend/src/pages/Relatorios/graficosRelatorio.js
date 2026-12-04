@@ -53,8 +53,11 @@ function ordenarPerfil(linhas, { ordem = "frequencia", categorias, mostrarZeros 
   return naoInformado?.estudantes > 0 ? [...lista, naoInformado] : lista;
 }
 
-/** Monta a definição de um gráfico de perfil (estudantes distintos com atendimento realizado). */
-function graficoPerfil({ numero, titulo, slug, dimensao, descricao, tituloX, ...ordenacao }) {
+/**
+ * Monta a definição de um gráfico de perfil (estudantes distintos com atendimento realizado).
+ * frase: início da legenda "Figura N. <frase>, <polo>, <período>."
+ */
+function graficoPerfil({ numero, titulo, slug, dimensao, frase, tituloX, ...ordenacao }) {
   return {
     numero,
     titulo,
@@ -63,11 +66,11 @@ function graficoPerfil({ numero, titulo, slug, dimensao, descricao, tituloX, ...
     montar: (dados, { nomePolo, rotuloPeriodo }) => ({
       tipo: "barras",
       props: {
-        legenda: `Figura ${numero}. Estudantes atendidos por ${descricao}, ${nomePolo}, ${rotuloPeriodo}.`,
+        legenda: `Figura ${numero}. ${frase}, ${nomePolo}, ${rotuloPeriodo}.`,
         dados: ordenarPerfil(dados, ordenacao).map((linha) => ({ rotulo: linha.categoria, valor: linha.estudantes })),
         tituloY: "Estudantes",
         tituloX,
-        ariaLabel: `Estudantes com atendimento realizado no período, por ${descricao}`,
+        ariaLabel: `${frase} (estudantes com atendimento realizado no período)`,
         mensagemVazia: "Nenhum estudante atendido neste período.",
       },
     }),
@@ -230,7 +233,16 @@ export const GRAFICOS = [
     titulo: "Estudantes atendidos por centro/instituto",
     slug: "perfil-centro-instituto",
     dimensao: "unidade",
-    descricao: "centro/instituto",
+    frase: "Estudantes atendidos por centro/instituto",
     tituloX: "Centro/instituto",
+  }),
+  graficoPerfil({
+    numero: 16,
+    titulo: "Estudantes atendidos por ano de ingresso",
+    slug: "perfil-ano-ingresso",
+    dimensao: "anoIngresso",
+    frase: "Estudantes atendidos por ano de ingresso",
+    tituloX: "Ano de ingresso",
+    ordem: "numerica",
   }),
 ].sort((a, b) => a.numero - b.numero);

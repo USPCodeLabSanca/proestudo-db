@@ -127,6 +127,7 @@ export const NAO_INFORMADO = "Não informado";
 // uma função SQL por dimensão, todas devolvendo (categoria, estudantes).
 const FUNCOES_PERFIL = {
   unidade: "relatorio_perfil_unidade_academica",
+  anoIngresso: "relatorio_perfil_ano_ingresso",
 };
 
 /**
