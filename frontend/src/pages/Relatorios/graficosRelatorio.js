@@ -281,4 +281,13 @@ export const GRAFICOS = [
     categorias: ["Sim", "Não"],
     mostrarZeros: true,
   }),
+  graficoPerfil({
+    numero: 9,
+    titulo: "Estudantes atendidos por nível do curso",
+    slug: "perfil-nivel-curso",
+    dimensao: "nivelCurso",
+    frase: "Estudantes atendidos por nível do curso",
+    tituloX: "Nível do curso",
+    categorias: ["Graduação", "Pós-graduação", "Outro"],
+  }),
 ].sort((a, b) => a.numero - b.numero);

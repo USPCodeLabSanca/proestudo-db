@@ -132,6 +132,7 @@ const FUNCOES_PERFIL = {
   canal: "relatorio_perfil_canal_divulgacao",
   outraGraduacao: "relatorio_perfil_outra_graduacao",
   transferencia: "relatorio_perfil_transferencia",
+  nivelCurso: "relatorio_perfil_nivel_curso",
 };
 
 /**
