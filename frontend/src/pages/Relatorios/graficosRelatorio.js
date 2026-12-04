@@ -271,4 +271,14 @@ export const GRAFICOS = [
     categorias: ["Sim", "Não"],
     mostrarZeros: true,
   }),
+  graficoPerfil({
+    numero: 14,
+    titulo: "Estudantes atendidos que vieram de transferência",
+    slug: "perfil-transferencia",
+    dimensao: "transferencia",
+    frase: "Estudantes atendidos que vieram ou não de transferência",
+    tituloX: "Veio de transferência",
+    categorias: ["Sim", "Não"],
+    mostrarZeros: true,
+  }),
 ].sort((a, b) => a.numero - b.numero);

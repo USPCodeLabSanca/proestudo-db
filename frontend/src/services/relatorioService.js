@@ -131,6 +131,7 @@ const FUNCOES_PERFIL = {
   formaIngresso: "relatorio_perfil_forma_ingresso",
   canal: "relatorio_perfil_canal_divulgacao",
   outraGraduacao: "relatorio_perfil_outra_graduacao",
+  transferencia: "relatorio_perfil_transferencia",
 };
 
 /**
