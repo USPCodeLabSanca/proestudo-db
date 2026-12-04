@@ -10,6 +10,7 @@ import { carregarOpcoes } from "../../services/atendimentoService";
 import { listarEquipeCompleta, criarMembro, atualizarMembro, excluirMembro } from "../../services/membroService";
 
 const VAZIO = { nome: "", email: "", papel: "atendente", vinculo: "", polo_id: "" };
+const PAPEIS_CADASTRO = ["atendente", "administrador"];
 
 function MembroModal({ membro, polos, onClose, onSalvo }) {
   const editando = Boolean(membro);
@@ -47,7 +48,9 @@ function MembroModal({ membro, polos, onClose, onSalvo }) {
         </Field>
         <Field rotulo="Papel" obrigatorio>
           <select value={form.papel} onChange={set("papel")}>
-            {Object.entries(PAPEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(PAPEL).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
           </select>
         </Field>
         <Field rotulo="Vínculo">
@@ -62,7 +65,7 @@ function MembroModal({ membro, polos, onClose, onSalvo }) {
             {polos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>
         </Field>
-        {!editando && <div className="col-2"><Aviso tipo="info">O acesso só é liberado quando existir uma conta no Supabase Auth com este mesmo e-mail, já confirmada.</Aviso></div>}
+        {!editando && <div className="col-2"><Aviso tipo="info">Ao cadastrar, enviamos um convite para este e-mail. O membro cria a própria senha pelo link e o acesso é liberado.</Aviso></div>}
         <div className="col-2"><Aviso>{erro}</Aviso></div>
         <div className="modal-acoes col-2">
           <button type="button" className="btn btn-secundario" onClick={onClose} disabled={salvando}>Cancelar</button>
@@ -116,7 +119,7 @@ function Equipe() {
   const membros = lista.dados ?? [];
   return (
     <>
-      <PageHeader caminho={["Equipe"]} titulo="Equipe" subtitulo="Cadastre e gerencie atendentes, supervisores e administradores."
+      <PageHeader caminho={["Equipe"]} titulo="Equipe" subtitulo="Cadastre e gerencie atendentes e administradores."
         acao={<button type="button" className="btn btn-primario" onClick={() => setModal({ tipo: "novo" })}><Icon nome="plus" tamanho={18} /> Novo membro</button>} />
       <Aviso>{lista.erro && mensagemErro(lista.erro)}</Aviso>
       {!modal && <Aviso>{erroAcao}</Aviso>}

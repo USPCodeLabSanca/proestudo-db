@@ -28,5 +28,8 @@ export const MOTIVO_ENCERRAMENTO = {
   outro: "Outro",
 };
 
-export const PAPEL = { atendente: "Atendente", supervisor: "Supervisor", administrador: "Administrador" };
+export const PAPEL = {
+  atendente: "Atendente",
+  administrador: "Administrador",
+};
 export const VINCULO_EQUIPE = { estagiario: "Estagiário", bolsista: "Bolsista", voluntario: "Voluntário", docente: "Docente" };

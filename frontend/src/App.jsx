@@ -17,6 +17,7 @@ import VisaoGeral from "./pages/VisaoGeral/VisaoGeral";
 import Agenda from "./pages/Agenda/Agenda";
 import Relatorios from "./pages/Relatorios/Relatorios";
 import Equipe from "./pages/Equipe/Equipe";
+import DefinirSenha from "./pages/DefinirSenha/DefinirSenha";
 
 function RotaProtegida({ children }) {
   const { user, perfil, loading } = useAuth();
@@ -74,6 +75,8 @@ function App() {
         <Route path="/agenda" element={<Agenda />} />
         <Route path="/relatorios" element={<Relatorios />} />
         <Route path="/equipe" element={<Equipe />} />
+        <Route path="/definir-senha" element={<DefinirSenha />}
+/>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

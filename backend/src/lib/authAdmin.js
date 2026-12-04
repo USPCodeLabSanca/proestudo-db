@@ -1,33 +1,45 @@
 import { createClient } from "@supabase/supabase-js";
 import { config } from "../config.js";
-import { HttpError } from "./errors.js";
 
 /**
- * Único uso da service_role no projeto: criar/remover a CONTA DE LOGIN de um membro da equipe
- * (Supabase Auth). Ela nunca lê nem grava dados de alunos, acompanhamentos ou atendimentos,
- * e só é chamada a partir de rotas exclusivas da administração.
+ * ÚNICO lugar do back-end que usa a service_role, e só para a API de administração do Auth
+ * (convidar e excluir contas de login). Nunca é usada para ler ou gravar dados de alunos:
+ * isso continua sendo feito com o cliente "como o usuário" de db.js, com RLS.
  */
-let cliente;
-function admin() {
-  if (!config.SUPABASE_SERVICE_ROLE_KEY)
-    throw new HttpError(503, "A criação de contas de login não está configurada no servidor.", "AUTH_ADMIN_INDISPONIVEL");
-  cliente ??= createClient(config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+export const supabaseAdmin = createClient(config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+
+/**
+ * Convida o e-mail: cria a conta no Auth e envia o e-mail com o link para a pessoa definir a senha.
+ * Devolve "enviado", ou "conta_existente" se o e-mail já tinha conta (ex.: criada à mão no painel).
+ * Qualquer outro erro é lançado.
+ */
+export async function convidarUsuario(email) {
+  const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+    redirectTo: `${config.FRONT_URL}/definir-senha`,
   });
-  return cliente;
+  if (!error) return "enviado";
+  if (error.code === "email_exists" || /already (been )?registered/i.test(error.message ?? "")) return "conta_existente";
+  throw error;
 }
 
-/** Cria a conta já confirmada, com senha provisória. Se o e-mail já tem conta, apenas informa (não altera a senha). */
-export async function criarContaDeLogin(email, senha) {
-  const { data, error } = await admin().auth.admin.createUser({ email, password: senha, email_confirm: true });
-  if (!error) return { id: data.user.id, jaExistia: false };
-  if (error.code === "email_exists" || /already|registered|exists/i.test(error.message ?? "")) return { id: null, jaExistia: true };
-  console.error("[AUTH_ADMIN_ERRO]", { status: error.status, code: error.code });
-  if (error.code === "weak_password") throw new HttpError(422, "A senha provisória é fraca demais. Use ao menos 8 caracteres, com letras e números.", "SENHA_FRACA");
-  throw new HttpError(500, "Não foi possível criar a conta de login.", "AUTH_ADMIN_FALHA");
-}
-
-export async function removerContaDeLogin(id) {
-  const { error } = await admin().auth.admin.deleteUser(id);
-  if (error) console.error("[AUTH_ADMIN_ERRO_REMOVER]", { status: error.status, code: error.code });
+/**
+ * Exclui do Auth a conta com este e-mail. Devolve true se excluiu, false se não havia conta.
+ * O supabase-js não busca usuário por e-mail, então percorre a lista (suficiente para uma equipe pequena).
+ */
+export async function excluirUsuarioPorEmail(email) {
+  const alvo = email.toLowerCase();
+  const porPagina = 200;
+  for (let pagina = 1; ; pagina += 1) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: pagina, perPage: porPagina });
+    if (error) throw error;
+    const achado = data.users.find((u) => u.email?.toLowerCase() === alvo);
+    if (achado) {
+      const { error: erroExclusao } = await supabaseAdmin.auth.admin.deleteUser(achado.id);
+      if (erroExclusao) throw erroExclusao;
+      return true;
+    }
+    if (data.users.length < porPagina) return false;
+  }
 }

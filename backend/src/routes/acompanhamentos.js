@@ -11,7 +11,7 @@ import { hojeISO } from "../lib/busca.js";
 import { acompanhamentosDoUsuario } from "../lib/escopo.js";
 
 const r = Router();
-const SUP = requireRole("administrador");
+const ADMIN = requireRole("administrador");
 
 const EMBUTIDOS =
   "id, aluno_id, status, data_inicio, data_encerramento, motivo_encerramento, queixa_principal, polo_id, responsavel_id, canal_divulgacao_id, vinculo_academico_id, " +
@@ -32,8 +32,8 @@ const anamneseSchema = z.object({
   usa_medicacao_psiquiatrica: z.boolean().nullish(), medicacao_detalhe: texto(),
 }).strict();
 const ANAMNESE_COLUNAS = Object.keys(anamneseSchema.shape);
-const supervisaoSchema = z.object({
-  data: dataISO.optional(), supervisor_id: uuid.optional(),
+const ADMINervisaoSchema = z.object({
+  data: dataISO.optional(), ADMINervisor_id: uuid.optional(),
   aspectos_abordados: texto(), orientacoes_retorno: texto(), sugestoes_intervencao: texto(), temas_proximo_retorno: texto(),
 }).strict();
 
@@ -107,7 +107,7 @@ r.post(
     });
 
     if (error) {
-      console.error("[SUPABASE_DB_ERROR]", {
+      console.error("[ADMINABASE_DB_ERROR]", {
         code: error.code,
         message: error.message,
         details: error.details,
@@ -127,7 +127,7 @@ r.get("/:id", validate({ params: idParam }), auditar("ler", "acompanhamento"), a
 
 r.patch("/:id", validate({ params: idParam, body: editarSchema }), auditar("atualizar", "acompanhamento"), async (req, res) => {
   if ("responsavel_id" in req.valid.body && req.user.papel === "atendente")
-    throw forbidden("Somente supervisão ou administração altera o responsável.");
+    throw forbidden("Somente administradores altera o responsável.");
   res.json(unwrap(await req.db.from("acompanhamento").update(req.valid.body).eq("id", req.valid.params.id).select("id, status, responsavel_id, queixa_principal").single()));
 });
 
@@ -142,13 +142,13 @@ r.post("/:id/encerrar", validate({ params: idParam, body: encerrarSchema }), aud
   res.json({ id, status: "encerrado" });
 });
 
-r.post("/:id/reabrir", SUP, validate({ params: idParam }), auditar("reabrir", "acompanhamento"), async (req, res) => {
+r.post("/:id/reabrir", ADMIN, validate({ params: idParam }), auditar("reabrir", "acompanhamento"), async (req, res) => {
   res.json(unwrap(await req.db.from("acompanhamento")
     .update({ status: "ativo", motivo_encerramento: null, data_encerramento: null })
     .eq("id", req.valid.params.id).select("id, status").single()));
 });
 
-// ---- Anamnese (1 por acompanhamento; dado sensível: o RLS limita a responsável, supervisão do polo e administração)
+// ---- Anamnese (1 por acompanhamento; dado sensível: o RLS limita a responsável, ADMINervisão do polo e administração)
 r.get("/:id/anamnese", validate({ params: idParam }), auditar("ler", "anamnese"), async (req, res) => {
   res.json(unwrap(await req.db.from("anamnese").select(ANAMNESE_COLUNAS.join(", ")).eq("acompanhamento_id", req.valid.params.id).maybeSingle()));
 });
@@ -158,22 +158,22 @@ r.put("/:id/anamnese", validate({ params: idParam, body: anamneseSchema }), audi
   res.json(unwrap(await req.db.from("anamnese").upsert(linha, { onConflict: "acompanhamento_id" }).select(ANAMNESE_COLUNAS.join(", ")).single()));
 });
 
-// ---- Supervisões (escrita: supervisão e administração)
-r.get("/:id/supervisoes", validate({ params: idParam }), auditar("ler", "supervisao"), async (req, res) => {
-  res.json(unwrap(await req.db.from("supervisao")
-    .select("id, data, supervisor_id, aspectos_abordados, orientacoes_retorno, sugestoes_intervencao, temas_proximo_retorno, supervisor:membro_equipe!supervisao_supervisor_id_fkey(nome)")
+// ---- ADMINervisões (escrita: ADMINervisão e administração)
+r.get("/:id/ADMINervisoes", validate({ params: idParam }), auditar("ler", "ADMINervisao"), async (req, res) => {
+  res.json(unwrap(await req.db.from("ADMINervisao")
+    .select("id, data, ADMINervisor_id, aspectos_abordados, orientacoes_retorno, sugestoes_intervencao, temas_proximo_retorno, ADMINervisor:membro_equipe!ADMINervisao_ADMINervisor_id_fkey(nome)")
     .eq("acompanhamento_id", req.valid.params.id).order("data", { ascending: false })));
 });
 
-r.post("/:id/supervisoes", SUP, validate({ params: idParam, body: supervisaoSchema }), auditar("criar", "supervisao"), async (req, res) => {
+r.post("/:id/ADMINervisoes", ADMIN, validate({ params: idParam, body: ADMINervisaoSchema }), auditar("criar", "ADMINervisao"), async (req, res) => {
   const b = req.valid.body;
-  res.status(201).json(unwrap(await req.db.from("supervisao")
-    .insert({ ...b, acompanhamento_id: req.valid.params.id, supervisor_id: b.supervisor_id ?? req.user.id }).select().single()));
+  res.status(201).json(unwrap(await req.db.from("ADMINervisao")
+    .insert({ ...b, acompanhamento_id: req.valid.params.id, ADMINervisor_id: b.ADMINervisor_id ?? req.user.id }).select().single()));
 });
 
-r.patch("/:id/supervisoes/:sid", SUP, validate({ params: z.object({ id: uuid, sid: uuid }), body: supervisaoSchema.omit({ supervisor_id: true }).partial().strict() }), auditar("atualizar", "supervisao", "sid"), async (req, res) => {
+r.patch("/:id/ADMINervisoes/:sid", ADMIN, validate({ params: z.object({ id: uuid, sid: uuid }), body: ADMINervisaoSchema.omit({ ADMINervisor_id: true }).partial().strict() }), auditar("atualizar", "ADMINervisao", "sid"), async (req, res) => {
   const { id, sid } = req.valid.params;
-  res.json(unwrap(await req.db.from("supervisao").update(req.valid.body).eq("id", sid).eq("acompanhamento_id", id).select().single()));
+  res.json(unwrap(await req.db.from("ADMINervisao").update(req.valid.body).eq("id", sid).eq("acompanhamento_id", id).select().single()));
 });
 
 export default r;
