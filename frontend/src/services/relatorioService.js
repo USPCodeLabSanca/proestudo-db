@@ -108,3 +108,14 @@ export async function estudantesPorQuantidadeDeAtendimentos(poloId, range) {
     .map((linha) => ({ atendimentos: linha.atendimentos, estudantes: linha.estudantes ?? 0 }))
     .sort((a, b) => a.atendimentos - b.atendimentos);
 }
+
+/**
+ * Relatório 20: principais temas (em quantos atendimentos realizados cada tema apareceu).
+ * → [{ tema, atendimentos }] do mais frequente para o menos (empate em ordem alfabética)
+ */
+export async function principaisTemas(poloId, range) {
+  const linhas = await chamarRelatorio("relatorio_temas", poloId, range);
+  return linhas
+    .map((linha) => ({ tema: linha.tema, atendimentos: linha.atendimentos ?? 0 }))
+    .sort((a, b) => b.atendimentos - a.atendimentos || a.tema.localeCompare(b.tema, "pt-BR"));
+}

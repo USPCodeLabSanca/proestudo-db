@@ -6,6 +6,7 @@ import {
   agendadosRealizadosPorSemana,
   solicitacoesPorMes,
   estudantesPorQuantidadeDeAtendimentos,
+  principaisTemas,
 } from "../../services/relatorioService";
 
 /** Gráfico 7: atendentes presentes nos dados, na ordem do relatório (por nome). */
@@ -158,6 +159,23 @@ export const GRAFICOS = [
         tituloX: "Atendimentos realizados por estudante",
         ariaLabel: "Quantos estudantes tiveram 1, 2, 3 ou mais atendimentos realizados no período",
         mensagemVazia: "Nenhum atendimento realizado neste período.",
+      },
+    }),
+  },
+  {
+    numero: 20,
+    titulo: "Principais temas",
+    slug: "principais-temas",
+    carregar: principaisTemas,
+    montar: (dados, { nomePolo, rotuloPeriodo }) => ({
+      tipo: "barras",
+      props: {
+        legenda: `Figura 20. Principais temas trabalhados nos atendimentos realizados, ${nomePolo}, ${rotuloPeriodo}.`,
+        dados: dados.map((linha) => ({ rotulo: linha.tema, valor: linha.atendimentos })),
+        tituloY: "Atendimentos",
+        tituloX: "Tema",
+        ariaLabel: "Em quantos atendimentos realizados cada tema foi trabalhado, do mais frequente para o menos",
+        mensagemVazia: "Nenhum tema registrado nos atendimentos deste período.",
       },
     }),
   },
