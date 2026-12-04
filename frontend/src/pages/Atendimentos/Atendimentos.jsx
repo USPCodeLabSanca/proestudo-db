@@ -162,6 +162,9 @@ function Atendimentos() {
               <button type="button" className="btn btn-secundario largo" onClick={() => navigate(`/alunos/${sel.aluno_id}`)}>
                 Ver prontuário do aluno
               </button>
+              <button type="button" className="btn btn-secundario largo" onClick={() => navigate(`/alunos/${sel.aluno_id}?atendimentoId=${sel.id}`)}>
+                Detalhes do atendimento
+              </button>
             </>
           ) : (
             <p className="muted">Selecione um atendimento na lista.</p>

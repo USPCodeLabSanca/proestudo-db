@@ -115,7 +115,12 @@ r.get("/:id", validate({ params: idParam }), auditar("ler", "aluno"), async (req
       .select("id, matricula, ano_ingresso, veio_transferencia, cursou_outra_graduacao, curso(nome, nivel, unidade_academica(sigla, instituicao)), forma_ingresso(nome)")
       .eq("aluno_id", id).order("ano_ingresso", { ascending: false }),
     req.db.from("acompanhamento")
-      .select("id, status, data_inicio, data_encerramento, motivo_encerramento, queixa_principal, polo(nome), responsavel:membro_equipe!acompanhamento_responsavel_id_fkey(nome), atendimento(id, inicio, status, modalidade, duracao_minutos)")
+      .select("id, status, data_inicio, data_encerramento, motivo_encerramento, queixa_principal, polo(nome), responsavel:membro_equipe!acompanhamento_responsavel_id_fkey(nome), " +
+        "atendimento(id, inicio, status, modalidade, duracao_minutos, atendente:membro_equipe!atendimento_atendente_id_fkey(nome), demanda_especifica, outras_demandas, resumo, observacoes, solicitou_retorno, " +
+        "temas:atendimento_tema(tema:tema_id(nome)), " +
+        "intervencoes:atendimento_intervencao(intervencao:intervencao_id(nome), descricao), " +
+        "avaliacoes:avaliacao_intervencao(intervencao:intervencao_id(nome), resultado, observacao), " +
+        "materiais:atendimento_material(material:material_id(nome), forma_uso), encaminhamentos:encaminhamento(id, destino, motivo))")
       .eq("aluno_id", id).order("data_inicio", { ascending: false }),
   ]);
   const dadosAluno = unwrap(aluno);

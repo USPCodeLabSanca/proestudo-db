@@ -110,6 +110,27 @@ a.sidebar-item { display: block; text-decoration: none; box-sizing: border-box; 
 .acompanhamento header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .queixa { margin: 8px 0 0; color: var(--muted); }
 .linha-tempo { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.linha-tempo-item { min-width: 0; border: 1px solid transparent; border-radius: 10px; transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.linha-tempo-item.expandido { background: #f8faf9; border-color: var(--borda); box-shadow: 0 2px 7px rgba(28, 43, 39, .045); }
+.linha-tempo-botao { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.linha-tempo-botao:hover { background: transparent; }
+.linha-tempo-botao:focus-visible { outline: 2px solid var(--verde); outline-offset: -2px; }
+.linha-tempo-botao > span:first-child { flex: 1; min-width: 0; }
+.linha-tempo-botao svg { flex-shrink: 0; color: var(--muted); }
+.painel-atendimento-expandido { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(-4px); transition: grid-template-rows 190ms ease, opacity 160ms ease, transform 190ms ease; }
+.painel-atendimento-expandido.aberto { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); }
+.painel-atendimento-conteudo { min-height: 0; overflow: hidden; padding: 0 10px; transition: padding 190ms ease; }
+.painel-atendimento-expandido.aberto .painel-atendimento-conteudo { padding: 12px 10px 14px; }
+.detalhes-atendimento { display: grid; gap: 12px; min-width: 0; }
+.detalhes-atendimento-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.detalhe-atendimento-bloco { min-width: 0; overflow-wrap: anywhere; }
+.detalhe-atendimento-bloco > strong { display: block; color: var(--muted); font-size: 13px; margin-bottom: 3px; }
+.detalhe-atendimento-bloco > div { white-space: pre-wrap; }
+.detalhe-atendimento-bloco.destaque { padding: 12px; border-radius: 10px; background: var(--verde-claro); }
+.detalhe-atendimento-bloco ul { margin: 4px 0 0; padding-left: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  .linha-tempo-item, .painel-atendimento-expandido, .painel-atendimento-conteudo { transition: none; }
+}
 
 /* wizard */
 .stepper { list-style: none; display: flex; gap: 12px; padding: 16px 20px; margin: 0 0 16px; background: #fff; border: 1px solid var(--borda); border-radius: 14px; flex-wrap: wrap; }
