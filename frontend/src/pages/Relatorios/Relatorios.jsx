@@ -60,7 +60,7 @@ function Relatorios() {
       <PageHeader
         caminho={["Relatórios"]}
         titulo="Relatórios"
-        subtitulo="Números do Pró-Estudo por polo e período."
+        subtitulo="Números do ProEstudo por polo e período."
         acao={
           <div className="visao-geral-acoes">
             <div className="visao-geral-filtro">
