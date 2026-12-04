@@ -39,14 +39,13 @@ function Relatorios() {
 
   const TITULO = "Estudantes atendidos × atendimentos realizados";
   const nomePolo = polos.dados?.find((polo) => String(polo.id) === poloId)?.nome ?? "polo";
-  const rotuloPeriodo = filtro.tipo === "primeiro-semestre" ? `1º semestre de ${filtro.ano}` : `ano ${filtro.ano}`;
+  const rotuloPeriodo = filtro.tipo === "primeiro-semestre" ? `1º semestre ${filtro.ano}` : `ano todo ${filtro.ano}`;
 
   async function baixar() {
     setBaixando(true);
     setErroPng(false);
     try {
       await baixarSvgComoPng(svgRef.current, {
-        titulo: `${TITULO} · ${nomePolo} · ${rotuloPeriodo}`,
         nomeArquivo: `relatorio-estudantes-atendimentos-${nomePolo}-${filtro.tipo}-${filtro.ano}.png`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9.-]+/g, "-"),
       });
     } catch {
@@ -100,7 +99,7 @@ function Relatorios() {
           {erroPng && <p role="alert">Não foi possível gerar o PNG.</p>}
           {grafico.carregando ? <p>Carregando gráfico...</p>
             : grafico.erro ? <p role="alert">Não foi possível carregar o gráfico.</p>
-            : dados ? <BarrasComparativoChart svgRef={svgRef} dados={dados} ariaLabel="Estudantes atendidos e total de atendimentos realizados no período" mensagemVazia="Nenhum atendimento realizado neste período." />
+            : dados ? <BarrasComparativoChart svgRef={svgRef} legenda={`Figura 1. Estudantes atendidos e atendimentos realizados, ${nomePolo}, ${rotuloPeriodo}.`} dados={dados} ariaLabel="Estudantes atendidos e total de atendimentos realizados no período" mensagemVazia="Nenhum atendimento realizado neste período." />
             : <p className="visao-geral-vazio">Selecione um polo e um período.</p>}
         </div>
       </section>
