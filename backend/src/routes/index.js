@@ -9,8 +9,10 @@ import atendimentos from "./atendimentos.js";
 import dashboard from "./dashboard.js";
 import agenda from "./agenda.js";
 import relatorios from "./relatorios.js";
+import authConfiguracao from "./authConfiguracao.js";
 
 const api = Router();
+api.use("/auth", authConfiguracao); // aceita apenas a conclusão da configuração pendente
 api.use(authenticate); // tudo exige login + cadastro ativo na equipe
 
 api.get("/me", (req, res) => res.json(req.user));

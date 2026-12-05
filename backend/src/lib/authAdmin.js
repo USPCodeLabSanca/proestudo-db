@@ -16,12 +16,30 @@ export const supabaseAdmin = createClient(config.SUPABASE_URL, config.SUPABASE_S
  * Qualquer outro erro é lançado.
  */
 export async function convidarUsuario(email) {
-  const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+  const { data, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
     redirectTo: `${config.FRONT_URL}/definir-senha`,
   });
-  if (!error) return "enviado";
+  if (!error) {
+    // app_metadata só pode ser alterado por código confiável. O frontend usa este
+    // marcador para distinguir uma sessão de convite de uma conta pronta.
+    const { error: erroMarcador } = await supabaseAdmin.auth.admin.updateUserById(data.user.id, {
+      app_metadata: { ...data.user.app_metadata, password_configured: false },
+    });
+    if (erroMarcador) throw erroMarcador;
+    return "enviado";
+  }
   if (error.code === "email_exists" || /already (been )?registered/i.test(error.message ?? "")) return "conta_existente";
   throw error;
+}
+
+/** Marca a conta como configurada após o usuário definir a senha com Auth.updateUser. */
+export async function concluirConfiguracaoSenha(userId) {
+  const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
+  if (error) throw error;
+  const { error: erroAtualizacao } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+    app_metadata: { ...data.user.app_metadata, password_configured: true },
+  });
+  if (erroAtualizacao) throw erroAtualizacao;
 }
 
 /**

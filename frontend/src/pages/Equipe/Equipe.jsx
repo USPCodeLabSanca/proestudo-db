@@ -10,8 +10,6 @@ import { carregarOpcoes } from "../../services/atendimentoService";
 import { listarEquipeCompleta, criarMembro, atualizarMembro, excluirMembro } from "../../services/membroService";
 
 const VAZIO = { nome: "", email: "", papel: "atendente", vinculo: "", polo_id: "" };
-const PAPEIS_CADASTRO = ["atendente", "administrador"];
-
 function MembroModal({ membro, polos, onClose, onSalvo }) {
   const editando = Boolean(membro);
   const [form, setForm] = useState(editando

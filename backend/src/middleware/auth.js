@@ -15,6 +15,9 @@ export async function authenticate(req, _res, next) {
   const db = clientePara(token);
   const { data, error } = await db.auth.getUser(token);
   if (error || !data?.user?.email) throw unauthorized("Sessão inválida ou expirada");
+  if (data.user.app_metadata?.password_configured === false) {
+    throw forbidden("Defina sua senha para concluir a configuração da conta.");
+  }
 
   const { data: membro, error: erroMembro } = await db
     .from("membro_equipe")

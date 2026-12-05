@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Aviso, Field } from "../../components/ui/Ui";
-import { supabase } from "../../lib/supabase"; // ajuste ao arquivo que cria o cliente do Supabase no front
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../../lib/supabase";
+import { api } from "../../lib/api";
+import logo from "../../assets/images/logo-proestudo.png";
+import "../Login/Login.css";
 
 const MIN_SENHA = 8;
 
-// Abre pelo link do e-mail de convite. O supabase-js lê o token da URL e cria a sessão sozinho;
-// aqui só falta a pessoa escolher a senha.
 function DefinirSenha() {
   const navigate = useNavigate();
-  const [estado, setEstado] = useState("verificando"); // verificando | pronto | invalido
+  const [estado, setEstado] = useState("verificando");
   const [senha, setSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -17,52 +17,98 @@ function DefinirSenha() {
 
   useEffect(() => {
     let ativo = true;
-    // getSession espera o supabase-js terminar de processar o link; sem sessão, o link é inválido ou expirou.
-    supabase.auth.getSession().then(({ data }) => {
-      if (ativo) setEstado(data.session ? "pronto" : "invalido");
-    });
+    async function verificarConvite() {
+      const parametros = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      if (parametros.has("error") || hash.has("error")) {
+        if (ativo) setEstado("invalido");
+        return;
+      }
+
+      const { data, error } = await supabase.auth.getSession();
+      if (!ativo) return;
+      if (error || !data.session) setEstado("invalido");
+      else if (data.session.user.app_metadata?.password_configured === false) setEstado("pronto");
+      else setEstado("concluido");
+    }
+    verificarConvite();
     return () => { ativo = false; };
   }, []);
 
-  async function enviar(e) {
-    e.preventDefault();
+  async function enviar(event) {
+    event.preventDefault();
     if (salvando) return;
-    if (senha.length < MIN_SENHA) return setErro(`A senha precisa ter pelo menos ${MIN_SENHA} caracteres.`);
-    if (senha !== confirmacao) return setErro("As senhas não conferem.");
-    setSalvando(true);
     setErro("");
-    const { error } = await supabase.auth.updateUser({ password: senha });
-    if (error) {
-      setErro(/different from the old/i.test(error.message) ? "A nova senha precisa ser diferente da atual." : "Não foi possível definir a senha. Tente novamente.");
-      setSalvando(false);
-      return undefined;
+    if (senha.length < MIN_SENHA) {
+      setErro(`A senha precisa ter pelo menos ${MIN_SENHA} caracteres.`);
+      return;
     }
-    return navigate("/visaogeral", { replace: true });
+    if (senha !== confirmacao) {
+      setErro("As senhas não conferem.");
+      return;
+    }
+
+    setSalvando(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: senha });
+      if (error) throw error;
+
+      // Só libera as rotas depois de o Auth confirmar a senha e o backend
+      // atualizar o app_metadata que controla o acesso.
+      await api.post("/auth/configurar-senha");
+      await supabase.auth.refreshSession();
+      navigate("/visaogeral", { replace: true });
+    } catch (error) {
+      setErro(error?.code === "same_password" || /different from the old/i.test(error?.message ?? "")
+        ? "A nova senha precisa ser diferente da atual."
+        : "Não foi possível concluir a configuração. Confira sua conexão ou solicite um novo convite.");
+    } finally {
+      setSalvando(false);
+    }
   }
 
   return (
-    <main style={{ maxWidth: 420, margin: "10vh auto", padding: "0 16px" }}>
-      <section className="card">
-        <h1>Definir senha</h1>
-        {estado === "verificando" && <p>Verificando o link…</p>}
-        {estado === "invalido" && (
-          <Aviso>O link é inválido ou expirou. Peça um novo convite ao administrador.</Aviso>
-        )}
-        {estado === "pronto" && (
-          <form onSubmit={enviar} className="form-grid">
-            <div className="col-2"><p>Escolha a senha que você vai usar para entrar no sistema.</p></div>
-            <Field rotulo="Nova senha" obrigatorio className="col-2">
-              <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required minLength={MIN_SENHA} autoComplete="new-password" />
-            </Field>
-            <Field rotulo="Confirmar senha" obrigatorio className="col-2">
-              <input type="password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} required minLength={MIN_SENHA} autoComplete="new-password" />
-            </Field>
-            <div className="col-2"><Aviso>{erro}</Aviso></div>
-            <div className="modal-acoes col-2">
-              <button type="submit" className="btn btn-primario" disabled={salvando}>{salvando ? "Salvando…" : "Definir senha e entrar"}</button>
-            </div>
-          </form>
-        )}
+    <main className="login-page">
+      <section className="login-presentation">
+        <img src={logo} alt="Logo ProEstudo UFSCar" className="login-logo" />
+        <div className="login-text">
+          <h1>Apoio para sua jornada acadêmica.</h1>
+          <p>Orientações e atividades para aprimorar seus estudos.</p>
+          <span>Programa de Capacitação Discente para o Estudo</span>
+        </div>
+      </section>
+
+      <section className="login-form-container">
+        <div className="login-form">
+          <h2>Definir senha</h2>
+          {estado === "verificando" ? <p>Verificando o convite…</p> : null}
+          {estado === "invalido" && (
+            <>
+              <p className="login-error" role="alert">Este convite é inválido, expirou ou já foi utilizado.</p>
+              <p>Peça ao administrador da equipe que envie um novo convite.</p>
+              <Link to="/" className="login-button">Ir para o login</Link>
+            </>
+          )}
+          {estado === "concluido" && (
+            <>
+              <p role="status">A configuração da sua conta já foi concluída.</p>
+              <Link to="/visaogeral" className="login-button">Ir para o sistema</Link>
+            </>
+          )}
+          {estado === "pronto" && (
+            <>
+              <p>Escolha e confirme uma senha para concluir a configuração da sua conta.</p>
+              <form onSubmit={enviar}>
+                <label htmlFor="senha">Nova senha</label>
+                <input id="senha" type="password" autoComplete="new-password" minLength={MIN_SENHA} value={senha} onChange={(event) => setSenha(event.target.value)} required />
+                <label htmlFor="confirmacao">Confirmar senha</label>
+                <input id="confirmacao" type="password" autoComplete="new-password" minLength={MIN_SENHA} value={confirmacao} onChange={(event) => setConfirmacao(event.target.value)} required />
+                {erro && <p className="login-error" role="alert">{erro}</p>}
+                <button type="submit" className="login-button" disabled={salvando}>{salvando ? "Salvando…" : "Definir senha e entrar"}</button>
+              </form>
+            </>
+          )}
+        </div>
       </section>
     </main>
   );

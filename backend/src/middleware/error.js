@@ -12,7 +12,7 @@ export function tratarErros(err, req, res, _next) {
       codigo: err.codigo,
       mensagem: err.message,
       metodo: req.method,
-      rota: req.originalUrl,
+      rota: req.path,
     });
     return res.status(err.status).json({ erro: { codigo: err.codigo, mensagem: err.message, detalhes: err.detalhes } });
   }

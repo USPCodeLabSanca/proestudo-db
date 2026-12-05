@@ -10,6 +10,7 @@ export function AuthProvider({ children }) {
 
   const [loading, setLoading] = useState(true);
   const [recoveryMode, setRecoveryMode] = useState(false);
+  const needsPasswordSetup = user?.app_metadata?.password_configured === false;
 
   function finalizarRecuperacao() {
   setRecoveryMode(false);
@@ -41,7 +42,7 @@ export function AuthProvider({ children }) {
     let ativo = true;
 
     async function carregarPerfil() {
-      if (!user || recoveryMode) {
+      if (!user || recoveryMode || needsPasswordSetup) {
         setPerfil(null);
         setLoading(false);
         return;
@@ -73,11 +74,11 @@ export function AuthProvider({ children }) {
     return () => {
       ativo = false;
     };
-  }, [user, recoveryMode]);
+  }, [user, recoveryMode, needsPasswordSetup]);
 
   return (
     <AuthContext.Provider
-      value={{ user, perfil, loading, recoveryMode, finalizarRecuperacao, }}
+      value={{ user, perfil, loading, recoveryMode, needsPasswordSetup, finalizarRecuperacao, }}
     >
       {children}
     </AuthContext.Provider>

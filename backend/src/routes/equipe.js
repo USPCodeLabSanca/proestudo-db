@@ -49,7 +49,7 @@ r.post("/", validate({ body: criarSchema }), auditar("criar", "membro_equipe"), 
     if (err?.status === 429 || err?.code === "over_email_send_rate_limit") {
       throw new HttpError(429, "Limite de envio de e-mails atingido (o Supabase permite poucos por hora). O cadastro não foi criado; tente novamente mais tarde.", "LIMITE_EMAIL");
     }
-    console.error("Falha ao convidar", membro.email, err);
+    // Não registrar e-mail, resposta do Auth ou qualquer dado potencialmente sensível.
     throw new HttpError(502, "Não foi possível enviar o convite por e-mail. O cadastro não foi criado; tente novamente.", "CONVITE_FALHOU");
   }
 
