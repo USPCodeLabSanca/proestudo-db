@@ -63,9 +63,21 @@ export function atualizarAluno(id, { nome, nome_social, email, data_nascimento }
   return api.patch(`/alunos/${id}`, { nome, nome_social: nome_social || null, email, data_nascimento: data_nascimento || null });
 }
 
-/** Só administração, e só para aluno sem histórico (senão ApiError "ALUNO_COM_HISTORICO"). */
+/**
+ * Só administração. Sem histórico → exclui de vez; com histórico → arquiva (o registro é preservado).
+ * → { resultado: "excluido" | "arquivado" }
+ */
 export function excluirAluno(id) {
   return api.delete(`/alunos/${id}`);
+}
+
+/** Alunos arquivados (só administração) → { dados: [{ id, nome, nome_social, email, arquivado_em }], total } */
+export function listarAlunosArquivados({ pagina = 1, limite = 10 } = {}) {
+  return api.get("/alunos/arquivados", { pagina, limite });
+}
+
+export function restaurarAluno(id) {
+  return api.post(`/alunos/${id}/restaurar`);
 }
 
 /** Finaliza o acompanhamento sem precisar de um atendimento (ex.: o aluno deixou de comparecer). */

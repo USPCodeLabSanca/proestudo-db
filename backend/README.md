@@ -32,8 +32,8 @@ React ──login──▶ Supabase Auth ──(token)──┐
 | Configuração pública | `GET /api/public-config` (somente URL e anon key; nunca service_role) |
 | Sessão | `GET /me` |
 | Listas de apoio | `GET /catalogos` · admin: `GET/POST /catalogos/:nome`, `PATCH /catalogos/:nome/:id` (`polos`, `unidades-academicas`, `cursos`, `formas-ingresso`, `canais-divulgacao`, `temas`, `intervencoes`, `materiais`) |
-| Equipe | `GET /equipe/basico` · `GET /equipe/atendentes` · admin: `GET/POST /equipe`, `PATCH /equipe/:id` |
-| Alunos | `GET /alunos` (busca, filtros, paginação) · `GET /alunos/resumo` · `GET /alunos/buscar?q=` · `POST /alunos` · `GET /alunos/:id` (prontuário) · `GET /alunos/:id/resumo` · `PATCH /alunos/:id` · `GET/PUT /alunos/:id/dados-sensiveis` · `POST/PATCH /alunos/:id/vinculos[/:vid]` |
+| Equipe | `GET /equipe/basico` · `GET /equipe/atendentes` · admin: `GET /equipe` (ativos; `?arquivados=true` lista os arquivados), `POST /equipe`, `PATCH /equipe/:id` (`ativo: true` restaura), `DELETE /equipe/:id` (exclui se vazio; senão arquiva) |
+| Alunos | `GET /alunos` (busca, filtros, paginação) · `GET /alunos/resumo` · `GET /alunos/buscar?q=` · `POST /alunos` · `GET /alunos/arquivados` (admin) · `DELETE /alunos/:id` (admin: exclui se vazio; senão arquiva) · `POST /alunos/:id/restaurar` (admin) · `GET /alunos/:id` (prontuário) · `GET /alunos/:id/resumo` · `PATCH /alunos/:id` · `GET/PUT /alunos/:id/dados-sensiveis` · `POST/PATCH /alunos/:id/vinculos[/:vid]` |
 | Solicitações | `GET/POST /solicitacoes` · `GET/PATCH /solicitacoes/:id` · `POST /solicitacoes/:id/converter` |
 | Acompanhamentos | `GET/POST /acompanhamentos` · `GET/PATCH /acompanhamentos/:id` · `POST …/encerrar` · `POST …/reabrir` · `GET/PUT …/anamnese` · `GET/POST …/supervisoes` · `PATCH …/supervisoes/:sid` |
 | Atendimentos | `GET/POST /atendimentos` · `GET /atendimentos/resumo` · `GET /atendimentos/retornos-pendentes` · `GET/PATCH /atendimentos/:id` |
@@ -41,6 +41,12 @@ React ──login──▶ Supabase Auth ──(token)──┐
 
 Listas paginadas: `?pagina=1&limite=20` → `{ dados, total, pagina, limite }`.
 Erros: `{ "erro": { "codigo", "mensagem", "detalhes?" } }` — 401 sem sessão, 403 sem permissão, 404 não encontrado (ou fora do seu alcance), 409 conflito, 422 validação/regra.
+
+### Exclusão e arquivamento
+- **Sem registros → exclui de verdade.** Aluno sem acompanhamento nem solicitação, ou membro sem nenhuma ligação (acompanhamentos, atendimentos, cadastros criados por ele, acessos registrados), é apagado. Serve para desfazer cadastro feito por engano. Ao excluir um membro, a conta de login no Auth também é removida.
+- **Com atividade → arquiva, nunca apaga.** O aluno recebe `arquivado_em` (some das listas, da busca e dos retornos pendentes); o membro recebe `ativo = false` (perde o acesso). Tudo continua no banco e pode ser restaurado.
+- `DELETE` responde `200 { resultado: "excluido" | "arquivado" }`. Aluno com acompanhamento ativo não é arquivado (`409 ACOMPANHAMENTO_ATIVO_EXISTE`).
+- A decisão é tomada no banco (`excluir_aluno`, `excluir_membro`, `restaurar_aluno`), migration `20261206120000_exclusao_e_arquivamento.sql`.
 
 ### Regras do banco que a API respeita
 - Só **um acompanhamento ativo por aluno** (`ACOMPANHAMENTO_ATIVO_EXISTE`).

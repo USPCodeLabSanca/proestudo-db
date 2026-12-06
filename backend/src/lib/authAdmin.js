@@ -36,6 +36,10 @@ export async function convidarUsuario(email) {
 export async function concluirConfiguracaoSenha(userId) {
   const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
   if (error) throw error;
+  const { error: erroMembro } = await supabaseAdmin.from("membro_equipe")
+    .update({ conta_configurada: true })
+    .eq("email", data.user.email.toLowerCase());
+  if (erroMembro) throw erroMembro;
   const { error: erroAtualizacao } = await supabaseAdmin.auth.admin.updateUserById(userId, {
     app_metadata: { ...data.user.app_metadata, password_configured: true },
   });

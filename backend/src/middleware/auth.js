@@ -21,9 +21,10 @@ export async function authenticate(req, _res, next) {
 
   const { data: membro, error: erroMembro } = await db
     .from("membro_equipe")
-    .select("id, nome, email, papel, polo_id, vinculo")
+    .select("id, nome, email, papel, polo_id, vinculo, conta_configurada")
     .eq("email", data.user.email.toLowerCase())
     .eq("ativo", true)
+    .eq("conta_configurada", true)
     .maybeSingle();
   if (erroMembro) throw traduzir(erroMembro);
   if (!membro) throw forbidden("Seu usuário não está ativo na equipe do ProEstudo.");
