@@ -80,7 +80,9 @@ function Equipe() {
   const [modal, setModal] = useState(null); // { tipo: "novo" | "editar" | "excluir", membro? }
   const [ocupado, setOcupado] = useState(false);
   const [erroAcao, setErroAcao] = useState("");
-  const lista = useAsync(listarEquipeCompleta, `equipe:${versao}`);
+  const [verArquivados, setVerArquivados] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const lista = useAsync(() => listarEquipeCompleta({ arquivados: verArquivados }), `equipe:${verArquivados}:${versao}`);
   const polos = useAsync(carregarOpcoes, "opcoes").dados?.polos ?? [];
 
   if (perfil.papel !== "administrador") return <Navigate to="/visaogeral" replace />;
@@ -91,6 +93,7 @@ function Equipe() {
 
   async function alternarAtivo(m) {
     setErroAcao("");
+    setAviso("");
     try {
       await atualizarMembro(m.id, { ativo: !m.ativo });
       setVersao((v) => v + 1);
@@ -104,8 +107,12 @@ function Equipe() {
     setOcupado(true);
     setErroAcao("");
     try {
-      await excluirMembro(modal.membro.id);
+      const { resultado } = await excluirMembro(modal.membro.id);
+      const nome = modal.membro.nome;
       setModal(null);
+      setAviso(resultado === "arquivado"
+        ? `${nome} já tem registros no sistema, então foi arquivado em vez de excluído. Para ver ou restaurar, use "Ver arquivados".`
+        : `${nome} foi excluído.`);
       setVersao((v) => v + 1);
     } catch (e) {
       setErroAcao(mensagemErro(e));
@@ -118,9 +125,18 @@ function Equipe() {
   return (
     <>
       <PageHeader caminho={["Equipe"]} titulo="Equipe" subtitulo="Cadastre e gerencie atendentes e administradores."
-        acao={<button type="button" className="btn btn-primario" onClick={() => setModal({ tipo: "novo" })}><Icon nome="plus" tamanho={18} /> Novo membro</button>} />
+        acao={
+          <div className="acoes-atendimento">
+            <button type="button" className="btn btn-secundario" onClick={() => { setVerArquivados((v) => !v); setAviso(""); setErroAcao(""); }}>
+              {verArquivados ? "Voltar para a equipe" : "Ver arquivados"}
+            </button>
+            <button type="button" className="btn btn-primario" onClick={() => setModal({ tipo: "novo" })}><Icon nome="plus" tamanho={18} /> Novo membro</button>
+          </div>
+        } />
       <Aviso>{lista.erro && mensagemErro(lista.erro)}</Aviso>
       {!modal && <Aviso>{erroAcao}</Aviso>}
+      {aviso && <Aviso tipo="info">{aviso}</Aviso>}
+      {verArquivados && <Aviso tipo="info">Membros arquivados não aparecem na plataforma e não conseguem entrar, mas seus registros continuam no banco. Reativar devolve o acesso.</Aviso>}
       <section className="card">
         <div className="tabela-scroll">
           <table className="tabela">
@@ -133,21 +149,21 @@ function Equipe() {
                   <td>{PAPEL[m.papel]}</td>
                   <td>{VINCULO_EQUIPE[m.vinculo] ?? "—"}</td>
                   <td>{m.polo_id ? nomePolo(m.polo_id) : "—"}</td>
-                  <td><Badge tom={m.ativo ? "verde" : "cinza"}>{m.ativo ? "Ativo" : "Inativo"}</Badge></td>
+                  <td><Badge tom={m.ativo ? "verde" : "cinza"}>{m.ativo ? "Ativo" : "Arquivado"}</Badge></td>
                   <td>
                     <div className="acoes-linha">
                       <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => setModal({ tipo: "editar", membro: m })}>Editar</button>
                       {m.id !== perfil.id && (
                         <>
-                          <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => alternarAtivo(m)}>{m.ativo ? "Desativar" : "Reativar"}</button>
-                          <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => { setErroAcao(""); setModal({ tipo: "excluir", membro: m }); }}>Excluir</button>
+                          <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => alternarAtivo(m)}>{m.ativo ? "Arquivar" : "Reativar"}</button>
+                          {m.ativo && <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => { setErroAcao(""); setAviso(""); setModal({ tipo: "excluir", membro: m }); }}>Excluir</button>}
                         </>
                       )}
                     </div>
                   </td>
                 </tr>
               ))}
-              {!lista.carregando && !membros.length && !lista.erro && <tr><td colSpan={7} className="vazio">Nenhum membro cadastrado.</td></tr>}
+              {!lista.carregando && !membros.length && !lista.erro && <tr><td colSpan={7} className="vazio">{verArquivados ? "Nenhum membro arquivado." : "Nenhum membro cadastrado."}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -157,7 +173,8 @@ function Equipe() {
       {modal?.tipo === "editar" && <MembroModal membro={modal.membro} polos={polos} onClose={fechar} onSalvo={recarregar} />}
       {modal?.tipo === "excluir" && (
         <Confirmar titulo="Excluir membro" rotuloConfirmar="Excluir" perigo ocupado={ocupado} erro={erroAcao} onClose={fechar} onConfirmar={excluir}>
-          <p>Excluir <strong>{modal.membro.nome}</strong>? Só é possível para cadastros sem atendimentos nem acompanhamentos. Se já houver histórico, use <em>Desativar</em>, que bloqueia o acesso e preserva os registros.</p>
+          <p>Excluir <strong>{modal.membro.nome}</strong>? Se essa pessoa não tiver nenhum registro, o cadastro é removido.</p>
+          <Aviso tipo="info">Se já tiver atividade, ela é arquivada em vez de excluída: perde o acesso, mas o histórico fica guardado e dá para restaurar em “Ver arquivados”.</Aviso>
         </Confirmar>
       )}
     </>

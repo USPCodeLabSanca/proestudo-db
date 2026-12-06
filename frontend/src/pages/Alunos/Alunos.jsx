@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { PageHeader, StatCard, Badge, Rodape, Aviso } from "../../components/ui/Ui";
 import Icon from "../../components/ui/Icon";
 import CadastrarAlunoModal from "./CadastrarAlunoModal";
-import { listarAlunos, resumoAlunos, listarCursos } from "../../services/alunoService";
+import { listarAlunos, resumoAlunos, listarCursos, listarAlunosArquivados, restaurarAluno } from "../../services/alunoService";
+import { useAuth } from "../../contexts/useAuth";
 import { useAsync } from "../../lib/useAsync";
 import { fmtData } from "../../lib/format";
 import { mensagemErro } from "../../lib/erros";
@@ -11,8 +12,60 @@ import { SITUACAO_ALUNO } from "../../lib/rotulos";
 
 const LIMITE = 10;
 
+// Alunos arquivados (só administração): saíram da lista, mas o histórico continua no banco.
+function AlunosArquivados({ navigate }) {
+  const [pagina, setPagina] = useState(1);
+  const [versao, setVersao] = useState(0);
+  const [erroAcao, setErroAcao] = useState("");
+  const lista = useAsync(() => listarAlunosArquivados({ pagina, limite: LIMITE }), `arquivados:${pagina}:${versao}`);
+  const dados = lista.dados?.dados ?? [];
+
+  async function restaurar(a) {
+    setErroAcao("");
+    try {
+      await restaurarAluno(a.id);
+      setVersao((v) => v + 1);
+    } catch (e) {
+      setErroAcao(mensagemErro(e));
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2 className="card-titulo">Alunos arquivados</h2>
+      <Aviso tipo="info">Alunos arquivados não aparecem na lista, na busca nem nos retornos pendentes, mas o histórico deles continua no banco. Restaurar devolve o aluno à lista.</Aviso>
+      <Aviso>{(lista.erro && mensagemErro(lista.erro)) || erroAcao}</Aviso>
+      <div className="tabela-scroll">
+        <table className="tabela">
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Arquivado em</th><th>Ações</th></tr></thead>
+          <tbody className={lista.carregando ? "carregando" : ""}>
+            {dados.map((a) => (
+              <tr key={a.id}>
+                <td>{a.nome_social ? <>{a.nome_social} <small className="muted">({a.nome})</small></> : a.nome}</td>
+                <td>{a.email ?? "—"}</td>
+                <td>{fmtData(a.arquivado_em)}</td>
+                <td>
+                  <div className="acoes-linha">
+                    <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => navigate(`/alunos/${a.id}`)}>Abrir prontuário</button>
+                    <button type="button" className="btn btn-secundario btn-pequeno" onClick={() => restaurar(a)}>Restaurar</button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {!lista.carregando && !dados.length && !lista.erro && <tr><td colSpan={4} className="vazio">Nenhum aluno arquivado.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <Rodape pagina={pagina} total={lista.dados?.total ?? 0} limite={LIMITE} onChange={setPagina} item="alunos" />
+    </section>
+  );
+}
+
 function Alunos() {
   const navigate = useNavigate();
+  const { perfil } = useAuth();
+  const ehAdmin = perfil.papel === "administrador";
+  const [verArquivados, setVerArquivados] = useState(false);
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
   const [filtros, setFiltros] = useState({ situacao: "", curso: "", periodo: "" });
@@ -49,11 +102,20 @@ function Alunos() {
         titulo="Alunos"
         subtitulo="Consulte e gerencie os alunos acompanhados pelo programa."
         acao={
-          <button type="button" className="btn btn-primario" onClick={() => setModalAberto(true)}>
-            <Icon nome="plus" tamanho={18} /> Cadastrar aluno
-          </button>
+          <div className="acoes-atendimento">
+            {ehAdmin && (
+              <button type="button" className="btn btn-secundario" onClick={() => setVerArquivados((v) => !v)}>
+                {verArquivados ? "Voltar para a lista" : "Ver arquivados"}
+              </button>
+            )}
+            <button type="button" className="btn btn-primario" onClick={() => setModalAberto(true)}>
+              <Icon nome="plus" tamanho={18} /> Cadastrar aluno
+            </button>
+          </div>
         }
       />
+
+      {verArquivados && ehAdmin ? <AlunosArquivados navigate={navigate} /> : <>
 
       <div className="toolbar">
         <div className="busca">
@@ -123,6 +185,7 @@ function Alunos() {
         </div>
         <Rodape pagina={pagina} total={total} limite={LIMITE} onChange={setPagina} item="alunos" />
       </section>
+      </>}
 
       {modalAberto && (
         <CadastrarAlunoModal

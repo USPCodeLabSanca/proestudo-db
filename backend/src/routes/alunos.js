@@ -90,6 +90,14 @@ r.post("/", validate({ body: cadastroSchema }), auditar("criar", "aluno"), async
   res.status(201).json({ id: data });
 });
 
+// Alunos arquivados (só administração). Ficam fora das demais listas, mas continuam no banco.
+r.get("/arquivados", requireRole("administrador"), validate({ query: paginacao }), auditar("listar", "aluno_arquivado"), async (req, res) => {
+  const q = req.valid.query;
+  const [de, ate] = intervaloDe(q);
+  res.json(unwrapPagina(await req.db.from("aluno").select("id, nome, nome_social, email, arquivado_em", { count: "exact" })
+    .not("arquivado_em", "is", null).order("nome").range(de, ate), q));
+});
+
 r.get("/:id/resumo", validate({ params: idParam }), auditar("ler", "aluno"), async (req, res) => {
   if (req.user.papel === "atendente") {
     const ids = await acompanhamentosDoUsuario(req);
@@ -110,7 +118,7 @@ r.get("/:id", validate({ params: idParam }), auditar("ler", "aluno"), async (req
     if (!caso.length) throw notFound();
   }
   const [aluno, vinculos, acompanhamentos] = await Promise.all([
-    req.db.from("aluno").select("id, nome, nome_social, email, data_nascimento, criado_em").eq("id", id).maybeSingle(),
+    req.db.from("aluno").select("id, nome, nome_social, email, data_nascimento, criado_em, arquivado_em").eq("id", id).maybeSingle(),
     req.db.from("vinculo_academico")
       .select("id, matricula, ano_ingresso, veio_transferencia, cursou_outra_graduacao, curso(nome, nivel, unidade_academica(sigla, instituicao)), forma_ingresso(nome)")
       .eq("aluno_id", id).order("ano_ingresso", { ascending: false }),
@@ -125,6 +133,7 @@ r.get("/:id", validate({ params: idParam }), auditar("ler", "aluno"), async (req
   ]);
   const dadosAluno = unwrap(aluno);
   if (!dadosAluno) throw notFound();
+  if (dadosAluno.arquivado_em && req.user.papel === "atendente") throw notFound(); // arquivado: só administração/supervisão veem
   res.json({
     aluno: dadosAluno,
     vinculos: unwrap(vinculos),
@@ -138,14 +147,27 @@ r.patch("/:id", validate({ params: idParam, body: alunoSchema.partial().strict()
   res.json(unwrap(await req.db.from("aluno").update(req.valid.body).eq("id", req.valid.params.id).select("id, nome, nome_social, email, data_nascimento").single()));
 });
 
-// Exclusão (só administração): apenas alunos SEM acompanhamento nem solicitação. Quem já tem histórico fica preservado.
+// Exclusão (só administração), decidida pelo banco (função excluir_aluno):
+//  • aluno SEM acompanhamento nem solicitação → exclui de verdade (cadastro feito por engano);
+//  • aluno com histórico → NÃO é apagado (o registro do acompanhamento deve ser preservado): é arquivado,
+//    some das listas e continua no banco. Restaure com POST /alunos/:id/restaurar.
+// Responde 200 { resultado: "excluido" | "arquivado" }.
 r.delete("/:id", requireRole("administrador"), validate({ params: idParam }), auditar("excluir", "aluno"), async (req, res) => {
   const { data, error } = await req.db.rpc("excluir_aluno", { p_id: req.valid.params.id });
   if (error) throw traduzir(error);
-  if (data === "com_historico") throw conflict("Este aluno tem acompanhamentos ou solicitações. Para preservar o histórico, ele não pode ser excluído.", "ALUNO_COM_HISTORICO");
   if (data === "sem_permissao") throw forbidden("Somente a administração exclui alunos.");
-  if (data !== "excluido") throw notFound();
-  res.status(204).end();
+  if (data === "acompanhamento_ativo") throw conflict("Este aluno tem um acompanhamento ativo. Encerre o acompanhamento antes de arquivar o aluno.", "ACOMPANHAMENTO_ATIVO_EXISTE");
+  if (data === "ja_arquivado") throw conflict("Este aluno já está arquivado e tem histórico, então não pode ser excluído.", "ALUNO_JA_ARQUIVADO");
+  if (data !== "excluido" && data !== "arquivado") throw notFound();
+  res.json({ resultado: data });
+});
+
+r.post("/:id/restaurar", requireRole("administrador"), validate({ params: idParam }), auditar("restaurar", "aluno"), async (req, res) => {
+  const { data, error } = await req.db.rpc("restaurar_aluno", { p_id: req.valid.params.id });
+  if (error) throw traduzir(error);
+  if (data === "sem_permissao") throw forbidden("Somente a administração restaura alunos.");
+  if (data !== "restaurado") throw notFound();
+  res.json({ resultado: data });
 });
 
 // ---- Dados sensíveis (gênero, orientação sexual): quem pode ver é decidido pelo RLS do banco

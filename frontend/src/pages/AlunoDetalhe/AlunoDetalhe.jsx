@@ -4,7 +4,7 @@ import { PageHeader, Card, Badge, Aviso, Confirmar, Field } from "../../componen
 import Icon from "../../components/ui/Icon";
 import EditarAlunoModal from "./EditarAlunoModal";
 import { useAuth } from "../../contexts/useAuth";
-import { buscarAlunoDetalhe, encerrarAcompanhamento, reabrirAcompanhamento, excluirAluno } from "../../services/alunoService";
+import { buscarAlunoDetalhe, encerrarAcompanhamento, reabrirAcompanhamento, excluirAluno, restaurarAluno } from "../../services/alunoService";
 import { useAsync } from "../../lib/useAsync";
 import { fmtData, fmtHora, fmtDataISO } from "../../lib/format";
 import { mensagemErro } from "../../lib/erros";
@@ -123,13 +123,19 @@ function AlunoDetalhe() {
         acao={
           <div className="acoes-atendimento">
             <button type="button" className="btn btn-secundario" onClick={() => setModal({ tipo: "editar" })}>Editar dados</button>
-            {ehAdmin && <button type="button" className="btn btn-secundario" onClick={() => setModal({ tipo: "excluir" })}>Excluir aluno</button>}
-            <button type="button" className="btn btn-primario" onClick={() => navigate(`/atendimentos/novo?aluno=${aluno.id}`)}>
-              <Icon nome="plus" tamanho={18} /> Novo atendimento
-            </button>
+            {ehAdmin && aluno.arquivado_em && <button type="button" className="btn btn-secundario" onClick={() => executar(() => restaurarAluno(aluno.id), () => setVersao((v) => v + 1))} disabled={ocupado}>Restaurar aluno</button>}
+            {ehAdmin && !aluno.arquivado_em && <button type="button" className="btn btn-secundario" onClick={() => setModal({ tipo: "excluir" })}>Excluir / arquivar aluno</button>}
+            {!aluno.arquivado_em && (
+              <button type="button" className="btn btn-primario" onClick={() => navigate(`/atendimentos/novo?aluno=${aluno.id}`)}>
+                <Icon nome="plus" tamanho={18} /> Novo atendimento
+              </button>
+            )}
           </div>
         }
       />
+
+      {aluno.arquivado_em && <Aviso tipo="info">Este aluno está arquivado: não aparece na lista de alunos, mas o histórico continua preservado. Use “Restaurar aluno” para devolvê-lo à lista.</Aviso>}
+      {erroAcao && !modal && <Aviso>{erroAcao}</Aviso>}
 
       <div className="duas-colunas">
         <Card titulo="Dados do aluno">
@@ -222,9 +228,10 @@ function AlunoDetalhe() {
       )}
 
       {modal?.tipo === "excluir" && (
-        <Confirmar titulo="Excluir aluno" rotuloConfirmar="Excluir definitivamente" perigo ocupado={ocupado} erro={erroAcao} onClose={fechar}
+        <Confirmar titulo="Excluir ou arquivar aluno" rotuloConfirmar="Confirmar" perigo ocupado={ocupado} erro={erroAcao} onClose={fechar}
           onConfirmar={() => executar(() => excluirAluno(aluno.id), () => navigate("/alunos"))}>
-          <p>Esta ação não pode ser desfeita. Só é possível excluir alunos sem acompanhamentos nem solicitações; quem já tem histórico fica preservado.</p>
+          <p>Excluir <strong>{aluno.nome_social || aluno.nome}</strong>? Se não houver acompanhamento nem solicitação, o cadastro é removido e isso não pode ser desfeito.</p>
+          <Aviso tipo="info">Se já houver histórico, o aluno é arquivado em vez de excluído: sai das listas, mas o registro fica guardado e dá para restaurar em “Ver arquivados”. Para arquivar, não pode haver acompanhamento ativo.</Aviso>
         </Confirmar>
       )}
     </>
