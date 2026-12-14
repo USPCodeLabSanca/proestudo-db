@@ -1,15 +1,20 @@
 import pg from "pg";
+import { fileURLToPath } from "node:url";
 import { config } from "../config.js";
 import { enviarEmailConfirmacao } from "./brevo.js";
 
 const { Pool } = pg;
+const certificadoRaiz = fileURLToPath(new URL("../../certs/prod-ca-2021.crt", import.meta.url));
 let pool;
 let timer;
 let executando = false;
 
 function poolOutbox() {
   if (!config.OUTBOX_DATABASE_URL) throw new Error("OUTBOX_DATABASE_URL não configurada.");
-  pool ??= new Pool({ connectionString: config.OUTBOX_DATABASE_URL, max: 2, ssl: { rejectUnauthorized: true } });
+  const connectionUrl = new URL(config.OUTBOX_DATABASE_URL);
+  connectionUrl.searchParams.set("sslmode", "verify-full");
+  connectionUrl.searchParams.set("sslrootcert", certificadoRaiz);
+  pool ??= new Pool({ connectionString: connectionUrl.toString(), max: 2 });
   return pool;
 }
 
