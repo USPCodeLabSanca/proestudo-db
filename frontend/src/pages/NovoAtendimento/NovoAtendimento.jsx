@@ -11,6 +11,7 @@ import { mensagemErro } from "../../lib/erros";
 import { MODALIDADE } from "../../lib/rotulos";
 import { calcularDuracaoMinutos } from "../../lib/horario";
 import { buscarAlunoResumo } from "../../services/alunoService";
+import { listarAtendentes } from "../../services/membroService";
 import {
   agendarAtendimento, atualizarAtendimento, buscarAtendimento, carregarOpcoes, listarAcompanhamentosAtivos,
   listarAgendadosDoAcompanhamento, listarEquipe, registrarAtendimento,
@@ -47,6 +48,7 @@ function Formulario({ modo, atendimento }) {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const [versaoAcomp, setVersaoAcomp] = useState(0);
+  const [responsavelFiltro, setResponsavelFiltro] = useState("");
   const [form, setForm] = useState(() => completando ? formularioDoAtendimento(atendimento) : ({
     aluno: null, trocou: false, acompanhamentoId: "", data: modo === "agendar" ? deslocarDia(dataHoje, 1) : dataHoje,
     modalidade: "presencial", temaIds: [], horaInicio: "", horaFim: "", atendenteId: perfil.id, demanda: "", outras: "",
@@ -56,6 +58,7 @@ function Formulario({ modo, atendimento }) {
   const set = (parcial) => setForm((f) => ({ ...f, ...parcial }));
   const opcoes = useAsync(carregarOpcoes, "opcoes").dados ?? OPCOES_VAZIAS;
   const equipeLista = useAsync(listarEquipe, "equipe").dados ?? [];
+  const atendentes = useAsync(listarAtendentes, "atendentes-responsaveis").dados ?? [];
   const equipe = equipeLista.some((m) => m.id === perfil.id) ? equipeLista : [...equipeLista, { id: perfil.id, nome: perfil.nome }];
   const alunoParam = completando ? null : params.get("aluno");
   const alunoPre = useAsync(() => (alunoParam ? buscarAlunoResumo(alunoParam) : Promise.resolve(null)), alunoParam ?? "-").dados;
@@ -64,6 +67,10 @@ function Formulario({ modo, atendimento }) {
   const acomps = useAsync(
     () => (aluno && !completando ? listarAcompanhamentosAtivos(aluno.id) : Promise.resolve([])),
     `${aluno?.id ?? "-"}:${versaoAcomp}:${completando}`,
+  );
+  const acompsDoResponsavel = useAsync(
+    () => (responsavelFiltro && modo === "agendar" ? listarAcompanhamentosAtivos(undefined, responsavelFiltro) : Promise.resolve([])),
+    `responsavel:${responsavelFiltro}:${versaoAcomp}`,
   );
   const acompanhamentoId = completando ? atendimento.acompanhamento_id : form.acompanhamentoId || acomps.dados?.[0]?.id || "";
   // Ao completar: se já existe consulta de retorno agendada, não criamos outra (evita duplicidade).
@@ -117,7 +124,8 @@ function Formulario({ modo, atendimento }) {
     setSalvando(true);
     setErro("");
     try {
-      const atendenteId = perfil.papel === "atendente" ? perfil.id : form.atendenteId || perfil.id;
+      const responsavelAtual = (acomps.dados ?? []).find((a) => a.id === acompanhamentoId)?.responsavel_id;
+      const atendenteId = perfil.papel === "atendente" ? perfil.id : responsavelAtual || form.atendenteId || perfil.id;
       const base = { ...form, acompanhamentoId, atendenteId };
       if (modo === "agendar") {
         await agendarAtendimento({ ...base, inicio: `${form.data}T${form.horaInicio}:00-03:00` }, perfil);
@@ -167,14 +175,17 @@ function Formulario({ modo, atendimento }) {
           </div>
         </Card>}
         {!completando && (modo === "agendar" || etapa === 0) && <Etapa1 form={form} set={set} aluno={aluno} trocarAluno={() => set({ aluno: null, trocou: true, acompanhamentoId: "" })}
-          opcoes={opcoes} perfil={perfil} acomps={acomps} acompanhamentoId={acompanhamentoId} recarregarAcomps={() => setVersaoAcomp((v) => v + 1)} />}
+          opcoes={opcoes} perfil={perfil} atendentes={atendentes} agendando={modo === "agendar"} acomps={acomps} acompanhamentoId={acompanhamentoId}
+          responsavelFiltro={responsavelFiltro} setResponsavelFiltro={(id) => { setResponsavelFiltro(id); set({ aluno: null, acompanhamentoId: "" }); }}
+          acompsDoResponsavel={acompsDoResponsavel} selecionarAcompanhamento={(a) => a && set({ aluno: { id: a.aluno_id, nome: a.aluno?.nome_social || a.aluno?.nome }, acompanhamentoId: a.id, atendenteId: a.responsavel_id })}
+          recarregarAcomps={() => setVersaoAcomp((v) => v + 1)} />}
         {(modo === "agendar" || etapa === 1) && <Card titulo={modo === "agendar" ? "Dados do agendamento" : undefined}>
           {modo === "agendar" ? <>
             <div className="form-grid tres">
               <Field rotulo="Data da consulta" obrigatorio><input type="date" min={deslocarDia(dataHoje, 1)} value={form.data} onChange={(e) => set({ data: e.target.value })} /></Field>
               <Field rotulo="Horário" obrigatorio><input type="time" value={form.horaInicio} onChange={(e) => set({ horaInicio: e.target.value })} /></Field>
               <Field rotulo="Modalidade" obrigatorio><select value={form.modalidade} onChange={(e) => set({ modalidade: e.target.value })}>{Object.entries(MODALIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-              {perfil.papel !== "atendente" ? <Field rotulo="Profissional responsável" obrigatorio className="col-2"><select value={form.atendenteId} onChange={(e) => set({ atendenteId: e.target.value })}>{equipe.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Field> : <p className="muted">Profissional responsável: <strong>{perfil.nome}</strong></p>}
+              <p className="muted col-3">Profissional responsável: <strong>{(acomps.dados ?? []).find((a) => a.id === acompanhamentoId)?.responsavel?.nome ?? (perfil.papel === "atendente" ? perfil.nome : "selecione o acompanhamento")}</strong></p>
             </div>
             <Aviso tipo="info">Revise o aluno, acompanhamento, data e horário antes de confirmar o agendamento.</Aviso>
           </> : <Etapa2 form={form} set={set} perfil={perfil} equipe={equipe} />}

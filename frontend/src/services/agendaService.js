@@ -11,8 +11,10 @@ function mapear(item) {
   const fim = `${String(Math.floor(fimMin / 60) % 24).padStart(2, "0")}:${String(fimMin % 60).padStart(2, "0")}`;
   const modalidade = MODALIDADE[item.modalidade] ?? item.modalidade;
   const titulo = `Atendimento - ${item.aluno_nome || "Aluno"}`;
+  const confirmacao = ({ pendente: "Aguardando confirmação", confirmado: "Confirmado", recusado: "Recusado" })[item.confirmacao_status];
   return { id: item.id, data, inicio, fim, titulo, modalidade, atendente: item.atendente_nome,
-    rotuloMes: [titulo, modalidade, item.atendente_nome].filter(Boolean).join(" · "),
+    confirmacaoStatus: item.confirmacao_status,
+    rotuloMes: [titulo, modalidade, item.atendente_nome, confirmacao].filter(Boolean).join(" · "),
     detalhes: [inicio + "–" + fim, modalidade, item.atendente_nome && `Atendente: ${item.atendente_nome}`].filter(Boolean).join(" · "), instante: Date.parse(item.inicio) };
 }
 export async function listarCompromissosAgenda({ de, ate }) { return (await api.get("/agenda", { de, ate })).map(mapear); }

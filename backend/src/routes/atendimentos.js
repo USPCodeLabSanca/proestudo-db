@@ -4,10 +4,11 @@ import { validate } from "../lib/validate.js";
 import { auditar } from "../lib/audit.js";
 import { unwrap, unwrapPagina } from "../lib/db.js";
 import { traduzir } from "../lib/traduzir.js";
-import { forbidden, badRequest } from "../lib/errors.js";
+import { forbidden, badRequest, conflict } from "../lib/errors.js";
 import { idParam, intId, uuid, texto, textoObrig, dataISO, dataHora, paginacao, intervaloDe, MODALIDADE } from "../lib/schemas.js";
 import { termoBusca, inicioDoDia, diaSeguinte, inicioDoMes, inicioDoProximoMes } from "../lib/busca.js";
 import { acompanhamentosDoUsuario } from "../lib/escopo.js";
+import { validarAtendenteResponsavel } from "../lib/responsavel.js";
 
 const r = Router();
 const STATUS = z.enum(["agendado", "realizado", "falta", "cancelado", "reagendado"]);
@@ -108,7 +109,7 @@ const NAO_REALIZADO = Object.fromEntries([
   ...LISTAS.map((l) => [l, []]),
 ]);
 
-function montarPayload(b, usuario) {
+function montarPayload(b, usuario, responsavelAtual = null) {
   const p = { ...b };
   // A hora final é usada para calcular a duração no servidor; o banco mantém início + minutos.
   if (p.fim) {
@@ -122,12 +123,20 @@ function montarPayload(b, usuario) {
   if (p.materiais) p.materiais = unicos(p.materiais, "material_id");
   if (p.temas) p.temas = [...new Set(p.temas)];
   if (p.retorno_agendado) {
-    p.retorno_agendado = { ...p.retorno_agendado, atendente_id: p.retorno_agendado.atendente_id ?? p.atendente_id ?? usuario.id };
+    p.retorno_agendado = { ...p.retorno_agendado, atendente_id: p.retorno_agendado.atendente_id ?? responsavelAtual ?? p.atendente_id ?? usuario.id };
     p.solicitou_retorno = true; // quem agenda o retorno pediu retorno
   } else {
     delete p.retorno_agendado;
   }
   return p;
+}
+
+async function responsavelDoAcompanhamento(req, acompanhamentoId) {
+  const caso = unwrap(await req.db.from("acompanhamento")
+    .select("id, status, responsavel_id").eq("id", acompanhamentoId).maybeSingle());
+  if (!caso || caso.status !== "ativo" || !caso.responsavel_id)
+    throw conflict("O agendamento exige um acompanhamento ativo com profissional responsável.", "RESPONSAVEL_INVALIDO");
+  return validarAtendenteResponsavel(req, caso.responsavel_id);
 }
 
 function conferirAtendente(req, atendenteId) {
@@ -198,7 +207,17 @@ r.post("/", validate({ body: criarSchema }), auditar("criar", "atendimento"), as
   try {
     conferirAtendente(req, b.atendente_id);
     conferirAtendente(req, b.retorno_agendado?.atendente_id);
-    const payload = montarPayload({ ...b, atendente_id: b.atendente_id ?? req.user.id }, req.user);
+    const responsavelAtual = (b.status === "agendado" || b.retorno_agendado)
+      ? await responsavelDoAcompanhamento(req, b.acompanhamento_id) : null;
+    const gestor = ["administrador", "supervisor"].includes(req.user.papel);
+    const atendenteEscolhido = b.atendente_id ?? (b.status === "agendado"
+      ? (gestor ? responsavelAtual : req.user.id)
+      : null);
+    if (b.status === "agendado" && atendenteEscolhido !== responsavelAtual)
+      throw conflict("O profissional precisa ser o responsável atual pelo acompanhamento.", "RESPONSAVEL_INVALIDO");
+    if (b.retorno_agendado?.atendente_id && b.retorno_agendado.atendente_id !== responsavelAtual)
+      throw conflict("O retorno precisa ser atribuído ao responsável atual pelo acompanhamento.", "RESPONSAVEL_INVALIDO");
+    const payload = montarPayload({ ...b, ...(atendenteEscolhido && { atendente_id: atendenteEscolhido }) }, req.user, responsavelAtual);
 
     console.info("[ATENDIMENTO_RPC_INICIO]", {
       status: payload.status,
@@ -252,9 +271,20 @@ r.patch("/:id", validate({ params: idParam, body: editarSchema }), auditar("atua
   if (!Object.keys(b).length) throw badRequest("Nenhum campo para atualizar.");
   conferirAtendente(req, b.atendente_id);
   conferirAtendente(req, b.retorno_agendado?.atendente_id);
+  let responsavelAtual = null;
+  if (b.status === "agendado" || b.retorno_agendado) {
+    const atual = unwrap(await req.db.from("atendimento").select("acompanhamento_id, atendente_id").eq("id", req.valid.params.id).maybeSingle());
+    const acompanhamentoId = atual?.acompanhamento_id;
+    if (!acompanhamentoId) throw conflict("Não foi possível identificar o acompanhamento deste agendamento.", "ACOMPANHAMENTO_AUSENTE");
+    responsavelAtual = await responsavelDoAcompanhamento(req, acompanhamentoId);
+    if (b.status === "agendado" && (b.atendente_id ?? atual.atendente_id) !== responsavelAtual)
+      throw conflict("O profissional precisa ser o responsável atual pelo acompanhamento.", "RESPONSAVEL_INVALIDO");
+  }
+  if (b.retorno_agendado?.atendente_id && b.retorno_agendado.atendente_id !== responsavelAtual)
+    throw conflict("O retorno precisa ser atribuído ao responsável atual pelo acompanhamento.", "RESPONSAVEL_INVALIDO");
   // mudar para falta/cancelado/etc. limpa o registro (o banco exige)
   const base = b.status && b.status !== "realizado" ? { ...NAO_REALIZADO, ...b } : b;
-  const payload = montarPayload(base, req.user);
+  const payload = montarPayload(base, req.user, responsavelAtual);
   const { error } = await req.db.rpc("registrar_atendimento", { p_id: req.valid.params.id, p_dados: payload });
   if (error) throw traduzir(error);
   res.status(204).end();
