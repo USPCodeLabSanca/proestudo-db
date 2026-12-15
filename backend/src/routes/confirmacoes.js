@@ -33,7 +33,17 @@ r.post("/:id/resposta", validate({ params: idParam, body: z.object({ aceita: z.b
   const { data, error } = await req.db.rpc("responder_confirmacao_atendimento", {
     p_id: req.valid.params.id, p_aceita: req.valid.body.aceita,
   });
-  if (error) throw traduzir(error);
+  if (error) {
+    console.error("[SUPABASE_RPC_ERROR]", {
+      route: "POST /api/v1/confirmacoes/:id/resposta",
+      operation: "responder_confirmacao_atendimento",
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
+    throw traduzir(error);
+  }
   res.json({ confirmacao_status: data });
 });
 

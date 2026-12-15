@@ -32,7 +32,7 @@ async function processarUm() {
        set estado = 'processando', bloqueado_em = now(), tentativas = tentativas + 1
       from proximo where o.id = proximo.id
     returning o.id, o.atendimento_id, o.confirmacao_versao, o.destinatario_email,
-      o.destinatario_nome, o.inicio, o.modalidade
+      o.destinatario_nome, o.inicio, o.modalidade, o.tentativas
   `);
   const evento = claim.rows[0];
   if (!evento) return false;
