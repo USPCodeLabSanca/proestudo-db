@@ -165,7 +165,19 @@ r.get("/", validate({ query: paginacao.extend({
   if (q.ate) consulta = consulta.lt("inicio", inicioDoDia(diaSeguinte(q.ate)));
   for (const campo of ["atendente_id", "modalidade", "status", "acompanhamento_id", "aluno_id"]) if (q[campo]) consulta = consulta.eq(campo, q[campo]);
   const [de, ate] = intervaloDe(q);
-  res.json(unwrapPagina(await consulta.order("inicio", { ascending: false }).range(de, ate), q));
+  const pagina = unwrapPagina(await consulta.order("inicio", { ascending: false }).range(de, ate), q);
+  const ids = pagina.dados.map((item) => item.id);
+  const estados = ids.length
+    ? unwrap(await req.db.from("atendimento").select("id, confirmacao_status").in("id", ids))
+    : [];
+  const confirmacoes = new Map(estados.map((item) => [item.id, item.confirmacao_status]));
+  res.json({
+    ...pagina,
+    dados: pagina.dados.map((item) => ({
+      ...item,
+      confirmacao_status: confirmacoes.get(item.id) ?? "nao_requerida",
+    })),
+  });
 });
 
 // Cartões da tela de atendimentos

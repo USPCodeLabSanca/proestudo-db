@@ -4,7 +4,7 @@
 import { api } from "../lib/api";
 import { carregarCatalogos } from "./catalogoService";
 
-/** → { dados: [{ id, inicio, status, modalidade, aluno_nome, atendente_nome, temas, numero, tipo, retorno_status, ... }], total } */
+/** → { dados: [{ id, inicio, status, confirmacao_status, modalidade, aluno_nome, atendente_nome, temas, numero, tipo, retorno_status, ... }], total } */
 export function listarAtendimentos({ busca, de, ate, atendenteId, modalidade, status, pagina = 1, limite = 8 }) {
   return api.get("/atendimentos", { busca, de, ate, atendente_id: atendenteId, modalidade, status, pagina, limite });
 }
