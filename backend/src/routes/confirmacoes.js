@@ -6,6 +6,7 @@ import { unwrap } from "../lib/db.js";
 import { requireRole } from "../middleware/auth.js";
 import { idParam } from "../lib/schemas.js";
 import { traduzir } from "../lib/traduzir.js";
+import { solicitarReenvioConfirmacao } from "../lib/confirmacaoEmail.js";
 
 const r = Router();
 const GESTAO = requireRole("administrador", "supervisor");
@@ -48,9 +49,8 @@ r.post("/:id/resposta", validate({ params: idParam, body: z.object({ aceita: z.b
 });
 
 r.post("/:id/reenvio", GESTAO, validate({ params: idParam }), auditar("reenviar", "confirmacao_atendimento"), async (req, res) => {
-  const { data, error } = await req.db.rpc("reenviar_email_confirmacao_atendimento", { p_id: req.valid.params.id });
-  if (error) throw traduzir(error);
-  res.json({ estado_email: data });
+  const estado = await solicitarReenvioConfirmacao(req.db, req.valid.params.id);
+  res.json({ estado_email: estado });
 });
 
 export default r;
