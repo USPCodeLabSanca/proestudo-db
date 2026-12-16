@@ -62,6 +62,8 @@ npm install
 npm run dev
 ```
 
+Para enviar avisos de confirmação de agendamento, configure `RESEND_API_KEY`, `RESEND_SENDER_EMAIL` e `RESEND_SENDER_NAME` em `backend/.env`, junto com `FRONT_URL` e `OUTBOX_DATABASE_URL`. No painel do Resend, verifique um domínio próprio, publique os registros DNS solicitados e cadastre um remetente desse domínio. Os detalhes estão em [backend/README.md](backend/README.md).
+
 4. Em outro terminal, inicie o frontend (não é necessário criar `.env` nele):
 
 ```bash

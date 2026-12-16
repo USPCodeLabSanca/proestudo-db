@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { PageHeader } from "../../components/ui/Ui";
+import { PageHeader, Field, Aviso } from "../../components/ui/Ui";
 import Icon from "../../components/ui/Icon";
 import "./Agenda.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAsync } from "../../lib/useAsync";
 import { useAuth } from "../../contexts/useAuth";
 import { mensagemErro } from "../../lib/erros";
 import { listarCompromissosAgenda, listarProximosCompromissosAgenda } from "../../services/agendaService";
+import { alterarResponsavelAcompanhamento, listarConfirmacoes, reagendarAtendimento, reenviarConfirmacao, responderConfirmacao } from "../../services/atendimentoService";
+import { listarAtendentes } from "../../services/membroService";
 
 const HORAS = Array.from({ length: 12 }, (_, indice) => indice + 7);
 const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+const SEM_CONFIRMACOES = [];
 
 function inicioDaSemana(data) {
   const inicio = new Date(data.getFullYear(), data.getMonth(), data.getDate());
@@ -86,6 +89,7 @@ function EventoCalendario({ compromisso }) {
     >
       <strong>{compromisso.titulo}</strong>
       <span>{compromisso.detalhes}</span>
+      {compromisso.confirmacaoStatus && compromisso.confirmacaoStatus !== "nao_requerida" && <small className={`agenda-confirmacao-status ${compromisso.confirmacaoStatus}`}>{({ pendente: "Aguardando confirmação", confirmado: "Confirmado", recusado: "Recusado" })[compromisso.confirmacaoStatus]}</small>}
     </article>
   );
 }
@@ -226,8 +230,82 @@ function ProximosCompromissos({ compromissos, carregando, erro }) {
   );
 }
 
+function PainelConfirmacoes({ perfil, focoId }) {
+  const gestao = ["administrador", "supervisor"].includes(perfil.papel);
+  const [versao, setVersao] = useState(0);
+  const [processando, setProcessando] = useState("");
+  const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
+  const dados = useAsync(listarConfirmacoes, `confirmacoes:${versao}`);
+  const atendentes = useAsync(listarAtendentes, "atendentes-confirmacao").dados ?? [];
+  const itens = dados.dados ?? SEM_CONFIRMACOES;
+  useEffect(() => {
+    if (!gestao) return undefined;
+    const timer = window.setInterval(() => setVersao((x) => x + 1), 15_000);
+    return () => window.clearInterval(timer);
+  }, [gestao]);
+  useEffect(() => {
+    if (!focoId || !itens.some((item) => item.id === focoId)) return undefined;
+    const timer = window.setTimeout(() => document.getElementById(`confirmacao-${focoId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
+    return () => window.clearTimeout(timer);
+  }, [focoId, itens]);
+  async function agir(id, operacao, mensagemSucesso = "") {
+    setProcessando(id);
+    setErro("");
+    setSucesso("");
+    try { await operacao(); setSucesso(mensagemSucesso); setVersao((x) => x + 1); }
+    catch (e) { setErro(mensagemErro(e)); }
+    finally { setProcessando(""); }
+  }
+  return <section className="agenda-confirmacoes card" aria-label="Confirmações de agendamento">
+    <h2>Confirmações de agendamento</h2>
+    <Aviso>{erro}</Aviso>
+    <Aviso tipo="sucesso">{sucesso}</Aviso>
+    {dados.carregando ? <p className="agenda-estado">Carregando solicitações…</p> : !itens.length ? <p className="agenda-estado">Não há confirmações de agendamento para exibir.</p> : <ul className="agenda-confirmacoes-lista">
+      {itens.map((item) => {
+        const data = new Date(item.inicio);
+        const responsavelId = item.atendente_id;
+        const horaLocal = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(data);
+        return <li key={item.id} id={`confirmacao-${item.id}`} className={focoId === item.id ? "destacada" : ""}>
+          <div><strong>{data.toLocaleDateString("pt-BR", { dateStyle: "long", timeZone: "America/Sao_Paulo" })} · {horaLocal}</strong>
+            <span>{item.modalidade === "remoto" ? "Remoto" : "Presencial"} · {item.atendente?.nome ?? "Profissional"}</span>
+            <small>Estado: {({ pendente: "Aguardando confirmação", confirmado: "Confirmado", recusado: "Recusado" })[item.confirmacao_status]}</small>
+            {gestao && item.email?.estado && <small>Notificação: {item.email.estado}{item.email.ultimo_erro ? ` · ${item.email.ultimo_erro}` : ""}</small>}
+          </div>
+          {item.confirmacao_status === "pendente" && responsavelId === perfil.id && <div className="agenda-confirmacoes-acoes">
+            <button className="btn btn-primario" disabled={!!processando} onClick={() => agir(item.id, () => responderConfirmacao(item.id, true), "Agendamento aceito com sucesso.")}>Aceitar</button>
+            <button className="btn btn-secundario" disabled={!!processando} onClick={() => agir(item.id, () => responderConfirmacao(item.id, false), "Agendamento recusado com sucesso.")}>Recusar</button>
+          </div>}
+          {gestao && <div className="agenda-confirmacoes-admin">
+            {item.confirmacao_status === "pendente" && <button className="btn btn-secundario" disabled={!!processando} onClick={() => agir(item.id, () => reenviarConfirmacao(item.id))}>Reenviar e-mail</button>}
+            {perfil.papel === "administrador" && <Field rotulo="Alterar responsável do acompanhamento">
+              <select disabled={!!processando} value={responsavelId} onChange={(e) => agir(item.id, () => alterarResponsavelAcompanhamento(item.acompanhamento_id, e.target.value))}>
+                {atendentes.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
+              </select>
+            </Field>}
+            <Reagendar item={item} disabled={!!processando} salvar={(inicio) => agir(item.id, () => reagendarAtendimento(item.id, inicio))} />
+          </div>}
+        </li>;
+      })}
+    </ul>}
+  </section>;
+}
+
+function Reagendar({ item, disabled, salvar }) {
+  const inicio = new Date(item.inicio);
+  const [data, setData] = useState(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(inicio));
+  const [hora, setHora] = useState(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(inicio));
+  return <div className="agenda-confirmacao-reagendar">
+    <label>Data <input type="date" value={data} disabled={disabled} onChange={(e) => setData(e.target.value)} /></label>
+    <label>Hora <input type="time" value={hora} disabled={disabled} onChange={(e) => setHora(e.target.value)} /></label>
+    <button className="btn btn-secundario" disabled={disabled || !data || !hora} onClick={() => salvar(`${data}T${hora}:00-03:00`)}>Reagendar</button>
+  </div>;
+}
+
 function Agenda() {
   const { perfil } = useAuth();
+  const [searchParams] = useSearchParams();
+  const confirmarId = searchParams.get("confirmar");
   const [visualizacao, setVisualizacao] = useState("semana");
   const [dataSelecionada, setDataSelecionada] = useState(() => new Date());
   const [agora, setAgora] = useState(() => new Date());
@@ -294,6 +372,7 @@ function Agenda() {
       />
 
       <div className="agenda-layout">
+        <PainelConfirmacoes perfil={perfil} focoId={confirmarId} />
         <main className="agenda-calendario card" aria-label="Calendário de compromissos">
           <div className="agenda-controles">
             <div className="agenda-visualizacoes" role="group" aria-label="Tipo de visualização">

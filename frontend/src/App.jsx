@@ -2,6 +2,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import Login from "./pages/Login/Login";
@@ -20,13 +21,14 @@ import Equipe from "./pages/Equipe/Equipe";
 import DefinirSenha from "./pages/DefinirSenha/DefinirSenha";
 
 function RotaProtegida({ children }) {
+  const location = useLocation();
   const { user, perfil, loading, needsPasswordSetup } = useAuth();
 
   if (loading) return <p>Carregando...</p>;
 
-  if (!user) return <Navigate to="/" replace />;
+  if (!user) return <Navigate to="/" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
 
-  if (needsPasswordSetup) return <Navigate to="/definir-senha" replace />;
+  if (needsPasswordSetup) return <Navigate to="/definir-senha" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
 
   if (!perfil) {
     return <p>Não foi possível carregar seu perfil.</p>;
@@ -36,11 +38,12 @@ function RotaProtegida({ children }) {
 }
 
 function RotaLogin() {
+  const location = useLocation();
   const { user, loading, needsPasswordSetup } = useAuth();
 
   if (loading) return <p>Carregando...</p>;
 
-  if (user) return <Navigate to={needsPasswordSetup ? "/definir-senha" : "/visaogeral"} replace />;
+  if (user) return <Navigate to={needsPasswordSetup ? "/definir-senha" : location.state?.from || "/visaogeral"} replace />;
 
   return <Login />;
 }

@@ -17,8 +17,14 @@ r.get("/", validate({ query: schema }), auditar("listar", "agenda"), async (req,
   if (ids !== null) consulta = ids.length ? consulta.in("acompanhamento_id", ids) : consulta.in("acompanhamento_id", ["00000000-0000-0000-0000-000000000000"]);
   const { data, error } = await consulta.order("inicio").limit(2000);
   if (error) throw error;
+  const idsAgenda = (data ?? []).map((x) => x.id);
+  const estados = idsAgenda.length
+    ? unwrap(await req.db.from("atendimento").select("id, confirmacao_status").in("id", idsAgenda))
+    : [];
+  const confirmacoes = new Map(estados.map((x) => [x.id, x.confirmacao_status]));
   res.json((data ?? []).map((x) => ({ id: x.id, inicio: x.inicio, duracao_minutos: x.duracao_minutos,
     modalidade: x.modalidade, aluno_nome: x.aluno_nome_social || x.aluno_nome,
-    atendente_nome: req.user.papel === "atendente" ? null : x.atendente_nome })));
+    atendente_nome: req.user.papel === "atendente" ? null : x.atendente_nome,
+    confirmacao_status: confirmacoes.get(x.id) ?? "nao_requerida" })));
 });
 export default r;

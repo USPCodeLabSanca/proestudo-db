@@ -95,17 +95,22 @@ function BuscaAluno({ onSelecionar }) {
   );
 }
 
-function NovoAcompanhamento({ alunoId, opcoes, membro, onCriado }) {
-  const [f, setF] = useState({ poloId: membro?.polo_id ? String(membro.polo_id) : "", canalId: "", queixa: "" });
+function NovoAcompanhamento({ alunoId, opcoes, membro, atendentes, onCriado }) {
+  const [f, setF] = useState({ poloId: membro?.polo_id ? String(membro.polo_id) : "", canalId: "", queixa: "", responsavelId: membro?.papel === "atendente" ? membro.id : "" });
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
 
   async function criar() {
+    const responsavelId = membro?.papel === "atendente" ? membro.id : f.responsavelId;
+    if (!responsavelId) {
+      setErro("Selecione um atendente responsável.");
+      return;
+    }
     setSalvando(true);
     setErro("");
     try {
-      const novo = await iniciarAcompanhamento({ alunoId, ...f }, membro);
+      const novo = await iniciarAcompanhamento({ alunoId, ...f, responsavelId }, membro);
       onCriado(novo.id);
     } catch (e) {
       setErro(mensagemErro(e));
@@ -117,6 +122,12 @@ function NovoAcompanhamento({ alunoId, opcoes, membro, onCriado }) {
     <div className="subpainel">
       <p><strong>Este aluno não tem acompanhamento ativo.</strong> Inicie um para registrar o atendimento.</p>
       <div className="form-grid">
+        {membro?.papel !== "atendente" && <Field rotulo="Atendente responsável" obrigatorio>
+          <select value={f.responsavelId} onChange={set("responsavelId")}>
+            <option value="">Selecione…</option>
+            {atendentes.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
+          </select>
+        </Field>}
         <Field rotulo="Polo" obrigatorio>
           <select value={f.poloId} onChange={set("poloId")}>
             <option value="">Selecione…</option>
@@ -134,21 +145,36 @@ function NovoAcompanhamento({ alunoId, opcoes, membro, onCriado }) {
         </Field>
       </div>
       <Aviso>{erro}</Aviso>
-      <button type="button" className="btn btn-primario" disabled={!f.poloId || salvando} onClick={criar}>
+      <button type="button" className="btn btn-primario" disabled={!f.poloId || salvando || (membro?.papel !== "atendente" && !f.responsavelId)} onClick={criar}>
         {salvando ? "Criando…" : "Iniciar acompanhamento"}
       </button>
     </div>
   );
 }
 
-export function Etapa1({ set, aluno, trocarAluno, opcoes, perfil, acomps, acompanhamentoId, recarregarAcomps }) {
+export function Etapa1({ set, aluno, trocarAluno, opcoes, perfil, atendentes, agendando, acomps, acompanhamentoId, recarregarAcomps,
+  responsavelFiltro, setResponsavelFiltro, acompsDoResponsavel, selecionarAcompanhamento }) {
   return (
     <>
       <Card titulo="Identificação do aluno">
         <p className="muted">Selecione o aluno para registrar o atendimento.</p>
-        {!aluno ? (
+        {agendando && perfil.papel === "administrador" && <Field rotulo="Começar pela pessoa responsável (opcional)">
+          <select value={responsavelFiltro} onChange={(e) => setResponsavelFiltro(e.target.value)}>
+            <option value="">Selecionar aluno primeiro</option>
+            {atendentes.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
+          </select>
+        </Field>}
+        {agendando && responsavelFiltro && <Field rotulo="Aluno e acompanhamento ativo" obrigatorio>
+          <select value={acompanhamentoId} onChange={(e) => selecionarAcompanhamento((acompsDoResponsavel.dados ?? []).find((a) => a.id === e.target.value))}>
+            <option value="">Selecione…</option>
+            {(acompsDoResponsavel.dados ?? []).map((a) => <option key={a.id} value={a.id}>{a.aluno?.nome_social || a.aluno?.nome || "Aluno"}</option>)}
+          </select>
+        </Field>}
+        {agendando && responsavelFiltro && acompsDoResponsavel.carregando && <p className="muted">Carregando alunos…</p>}
+        {agendando && responsavelFiltro && !acompsDoResponsavel.carregando && !(acompsDoResponsavel.dados ?? []).length && <Aviso>Esta pessoa não possui acompanhamentos ativos.</Aviso>}
+        {(!agendando || !responsavelFiltro) && !aluno ? (
           <BuscaAluno onSelecionar={(a) => set({ aluno: a, trocou: false, acompanhamentoId: "" })} />
-        ) : (
+        ) : (!agendando || !responsavelFiltro) && (
           <div className="aluno-destaque">
             <span className="avatar"><Icon nome="users" /></span>
             <div>
@@ -162,7 +188,7 @@ export function Etapa1({ set, aluno, trocarAluno, opcoes, perfil, acomps, acompa
         {aluno && acomps.carregando && <p className="muted">Verificando acompanhamento…</p>}
         {aluno && !acomps.carregando && acomps.erro && <Aviso>{mensagemErro(acomps.erro)}</Aviso>}
         {aluno && !acomps.carregando && !acomps.erro && (acomps.dados ?? []).length === 0 && (
-          <NovoAcompanhamento alunoId={aluno.id} opcoes={opcoes} membro={perfil} onCriado={recarregarAcomps} />
+          <NovoAcompanhamento alunoId={aluno.id} opcoes={opcoes} membro={perfil} atendentes={atendentes} onCriado={recarregarAcomps} />
         )}
         {aluno && (acomps.dados ?? []).length > 1 && (
           <Field rotulo="Acompanhamento" obrigatorio>

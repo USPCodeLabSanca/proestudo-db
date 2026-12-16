@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { api } from "../../lib/api";
 import logo from "../../assets/images/logo-proestudo.png";
@@ -9,6 +9,7 @@ const MIN_SENHA = 8;
 
 function DefinirSenha() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [estado, setEstado] = useState("verificando");
   const [senha, setSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
@@ -57,7 +58,7 @@ function DefinirSenha() {
       // atualizar o app_metadata que controla o acesso.
       await api.post("/auth/configurar-senha");
       await supabase.auth.refreshSession();
-      navigate("/visaogeral", { replace: true });
+      navigate(location.state?.from || "/visaogeral", { replace: true });
     } catch (error) {
       setErro(error?.code === "same_password" || /different from the old/i.test(error?.message ?? "")
         ? "A nova senha precisa ser diferente da atual."

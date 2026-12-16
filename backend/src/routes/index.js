@@ -10,6 +10,8 @@ import dashboard from "./dashboard.js";
 import agenda from "./agenda.js";
 import relatorios from "./relatorios.js";
 import authConfiguracao from "./authConfiguracao.js";
+import confirmacoes from "./confirmacoes.js";
+import diagnosticoConfirmacao from "./diagnosticoConfirmacao.js";
 
 const api = Router();
 api.use("/auth", authConfiguracao); // aceita apenas a conclusão da configuração pendente
@@ -24,6 +26,8 @@ api.use("/acompanhamentos", acompanhamentos);
 api.use("/atendimentos", atendimentos);
 api.use("/dashboard", dashboard);
 api.use("/agenda", agenda);
+api.use("/confirmacoes", confirmacoes);
+api.use("/diagnostico/confirmacao", diagnosticoConfirmacao);
 api.use("/relatorios", relatorios);
 
 export default api;
