@@ -21,3 +21,6 @@ desktop.ini
 
 # Módulos
 node_modules/
+
+# Perfil autenticado e relatórios locais do diagnóstico de performance
+.performance-diagnostic/

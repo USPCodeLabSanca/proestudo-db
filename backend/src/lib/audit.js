@@ -1,4 +1,5 @@
 import { traduzir } from "./traduzir.js";
+import { medirEtapa } from "./diagnosticoPerformance.js";
 
 /**
  * Registra quem acessou o quê (LGPD). Roda antes do handler e falha fechado:
@@ -6,7 +7,7 @@ import { traduzir } from "./traduzir.js";
  * Grava só IDs e nomes de campos, nunca o conteúdo dos dados.
  */
 export const auditar = (acao, recurso, idParam = "id") => async (req, _res, next) => {
-  const { error } = await req.db.from("log_acesso").insert({
+  const { error } = await medirEtapa(req, "audit_ms", () => req.db.from("log_acesso").insert({
     membro_id: req.user.id,
     acao,
     recurso,
@@ -17,7 +18,7 @@ export const auditar = (acao, recurso, idParam = "id") => async (req, _res, next
       rota: req.baseUrl + (req.route?.path ?? ""),
       campos: req.valid?.body ? Object.keys(req.valid.body) : undefined,
     },
-  });
+  }));
   if (error) {
     console.error("[AUDITORIA_FALHOU]", {
       codigo: error.code,
