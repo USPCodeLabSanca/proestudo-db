@@ -4,7 +4,7 @@
 import { api } from "../lib/api";
 import { carregarCatalogos } from "./catalogoService";
 
-/** → { dados: [{ id, inicio, status, modalidade, aluno_nome, atendente_nome, temas, numero, tipo, retorno_status, ... }], total } */
+/** → { dados: [{ id, inicio, status, confirmacao_status, modalidade, aluno_nome, atendente_nome, temas, numero, tipo, retorno_status, ... }], total } */
 export function listarAtendimentos({ busca, de, ate, atendenteId, modalidade, status, pagina = 1, limite = 8 }) {
   return api.get("/atendimentos", { busca, de, ate, atendente_id: atendenteId, modalidade, status, pagina, limite });
 }
@@ -26,15 +26,22 @@ export async function carregarOpcoes() {
 }
 
 /** O banco permite 1 acompanhamento ativo por aluno. → [{ id, data_inicio, queixa_principal, polo: { nome }, responsavel: { nome } }] */
-export async function listarAcompanhamentosAtivos(alunoId) {
-  return (await api.get("/acompanhamentos", { status: "ativo", aluno_id: alunoId })).dados;
+export async function listarAcompanhamentosAtivos(alunoId, responsavelId) {
+  return (await api.get("/acompanhamentos", { status: "ativo", aluno_id: alunoId, responsavel_id: responsavelId, limite: 100 })).dados;
 }
 
-/** O responsável é quem está logado. → { id } */
-export function iniciarAcompanhamento({ alunoId, poloId, canalId, queixa }) {
+export const listarConfirmacoes = () => api.get("/confirmacoes");
+export const responderConfirmacao = (id, aceita) => api.post(`/confirmacoes/${id}/resposta`, { aceita });
+export const reenviarConfirmacao = (id) => api.post(`/confirmacoes/${id}/reenvio`);
+export const alterarResponsavelAcompanhamento = (id, responsavel_id) => api.patch(`/acompanhamentos/${id}`, { responsavel_id });
+export const reagendarAtendimento = (id, inicio) => api.patch(`/atendimentos/${id}`, { status: "agendado", inicio });
+
+/** Cria acompanhamento atribuído explicitamente a um atendente válido. → { id } */
+export function iniciarAcompanhamento({ alunoId, poloId, canalId, queixa, responsavelId }) {
   return api.post("/acompanhamentos", {
     aluno_id: alunoId,
     polo_id: Number(poloId),
+    responsavel_id: responsavelId,
     canal_divulgacao_id: canalId ? Number(canalId) : undefined,
     queixa_principal: queixa,
   });

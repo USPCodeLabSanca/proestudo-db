@@ -9,6 +9,7 @@ import { forbidden, conflict, notFound } from "../lib/errors.js";
 import { idParam, intId, uuid, texto, dataISO, paginacao, intervaloDe } from "../lib/schemas.js";
 import { hojeISO } from "../lib/busca.js";
 import { acompanhamentosDoUsuario } from "../lib/escopo.js";
+import { validarAtendenteResponsavel } from "../lib/responsavel.js";
 
 const r = Router();
 const ADMIN = requireRole("administrador");
@@ -87,8 +88,9 @@ r.post(
       throw conflict("Informe o polo do acompanhamento.", "POLO_OBRIGATORIO");
     }
 
-    // Para atendentes, o responsável padrão é sempre o próprio usuário autenticado.
-    const responsavelId = b.responsavel_id ?? req.user.id;
+    // Atendentes ficam responsáveis por si; admin/supervisão precisam enviar um atendente.
+    const responsavelId = req.user.papel === "atendente" ? req.user.id : b.responsavel_id;
+    await validarAtendenteResponsavel(req, responsavelId);
     const dadosRPC = {
       ...b,
       polo_id: polo,
@@ -126,8 +128,12 @@ r.get("/:id", validate({ params: idParam }), auditar("ler", "acompanhamento"), a
 });
 
 r.patch("/:id", validate({ params: idParam, body: editarSchema }), auditar("atualizar", "acompanhamento"), async (req, res) => {
-  if ("responsavel_id" in req.valid.body && req.user.papel === "atendente")
-    throw forbidden("Somente administradores altera o responsável.");
+  if ("responsavel_id" in req.valid.body) {
+    if (req.user.papel === "atendente")
+      throw forbidden("Somente administradores alteram o responsável.");
+    if (req.valid.body.responsavel_id !== null)
+      await validarAtendenteResponsavel(req, req.valid.body.responsavel_id);
+  }
   res.json(unwrap(await req.db.from("acompanhamento").update(req.valid.body).eq("id", req.valid.params.id).select("id, status, responsavel_id, queixa_principal").single()));
 });
 

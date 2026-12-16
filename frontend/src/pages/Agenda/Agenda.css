@@ -9,6 +9,28 @@
   align-items: start;
 }
 
+.agenda-confirmacoes {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px 20px;
+}
+.agenda-confirmacoes h2 { margin: 0 0 12px; font-size: 18px; }
+.agenda-confirmacao-status { font-size: 11px; font-weight: 700; }
+.agenda-confirmacoes-lista { list-style: none; display: grid; gap: 10px; padding: 0; margin: 0; }
+.agenda-confirmacoes-lista > li { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px; border: 1px solid var(--borda); border-radius: 10px; }
+.agenda-confirmacoes-lista > li.destacada { border-color: var(--verde); box-shadow: 0 0 0 3px color-mix(in srgb, var(--verde) 18%, transparent); }
+.agenda-confirmacoes-lista > li > div:first-child { display: grid; gap: 5px; }
+.agenda-confirmacoes-lista span, .agenda-confirmacoes-lista small { color: var(--muted); }
+.agenda-confirmacoes-acoes, .agenda-confirmacoes-admin, .agenda-confirmacao-reagendar { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.agenda-confirmacoes-admin { justify-content: flex-end; }
+.agenda-confirmacoes-admin .field { min-width: 180px; }
+.agenda-confirmacao-reagendar label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.agenda-confirmacao-reagendar input { min-height: 38px; border: 1px solid var(--borda); border-radius: 7px; padding: 5px 8px; }
+@media (max-width: 900px) {
+  .agenda-confirmacoes-lista > li { display: grid; }
+  .agenda-confirmacoes-admin { justify-content: flex-start; }
+}
+
 .agenda-calendario,
 .agenda-proximos {
   margin: 0;

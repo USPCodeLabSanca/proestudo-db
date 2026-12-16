@@ -6,6 +6,7 @@ import { unwrap, unwrapPagina } from "../lib/db.js";
 import { traduzir } from "../lib/traduzir.js";
 import { forbidden } from "../lib/errors.js";
 import { idParam, intId, uuid, texto, paginacao, intervaloDe, alunoSchema, MODALIDADE } from "../lib/schemas.js";
+import { validarAtendenteResponsavel } from "../lib/responsavel.js";
 
 const r = Router();
 const STATUS = z.enum(["pendente", "agendada", "sem_retorno", "cancelada"]);
@@ -62,8 +63,10 @@ r.post("/:id/converter", validate({ params: idParam, body: converterSchema }), a
   if (sol.status === "cancelada") throw forbidden("Solicitação cancelada não pode ser convertida.");
   if (req.user.papel === "atendente" && b.responsavel_id && b.responsavel_id !== req.user.id)
     throw forbidden("Atendentes só podem ser responsáveis pelos próprios acompanhamentos.");
+  const responsavelId = req.user.papel === "atendente" ? req.user.id : b.responsavel_id;
+  await validarAtendenteResponsavel(req, responsavelId);
   const { data, error } = await req.db.rpc("iniciar_acompanhamento", {
-    p_dados: { ...b, aluno_id: sol.aluno_id, polo_id: sol.polo_id, solicitacao_id: sol.id, responsavel_id: b.responsavel_id ?? req.user.id },
+    p_dados: { ...b, aluno_id: sol.aluno_id, polo_id: sol.polo_id, solicitacao_id: sol.id, responsavel_id: responsavelId },
   });
   if (error) throw traduzir(error);
   res.status(201).json({ id: data });

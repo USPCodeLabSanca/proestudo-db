@@ -6,7 +6,7 @@ import { listarAtendimentos, resumoAtendimentos, listarEquipe, listarRetornosPen
 import { useAsync } from "../../lib/useAsync";
 import { fmtData, fmtHora, iniciais } from "../../lib/format";
 import { mensagemErro } from "../../lib/erros";
-import { STATUS_ATENDIMENTO, MODALIDADE } from "../../lib/rotulos";
+import { STATUS_ATENDIMENTO, STATUS_CONFIRMACAO, MODALIDADE } from "../../lib/rotulos";
 import { formatarDuracaoMinutos } from "../../lib/horario";
 
 const LIMITE = 8;
@@ -93,7 +93,7 @@ function Atendimentos() {
           <div className="tabela-scroll">
             <table className="tabela">
               <thead>
-                <tr><th>Aluno</th><th>Data</th><th>Responsável</th><th>Modalidade</th><th>Tema</th><th>Status</th><th>Ações</th></tr>
+                <tr><th>Aluno</th><th>Data</th><th>Responsável</th><th>Modalidade</th><th>Tema</th><th>Status</th><th>Confirmação</th><th>Ações</th></tr>
               </thead>
               <tbody className={lista.carregando ? "carregando" : ""}>
                 {dados.map((a) => {
@@ -106,6 +106,7 @@ function Atendimentos() {
                       <td>{MODALIDADE[a.modalidade]}</td>
                       <td>{a.status === "agendado" ? <span className="muted">Ainda não realizado</span> : a.temas || "—"}</td>
                       <td><Badge tom={st.tom}>{st.rotulo}</Badge></td>
+                      <td><Badge tom={STATUS_CONFIRMACAO[a.confirmacao_status]?.tom ?? "cinza"}>{STATUS_CONFIRMACAO[a.confirmacao_status]?.rotulo ?? "—"}</Badge></td>
                       <td>
                         <div className="acoes-linha">
                           <button type="button" className="btn-icone" onClick={() => setSelecionadoId(a.id)} aria-label={`Ver detalhes do atendimento de ${a.aluno_nome}`}>
@@ -125,7 +126,7 @@ function Atendimentos() {
                   );
                 })}
                 {!lista.carregando && !dados.length && !lista.erro && (
-                  <tr><td colSpan={7} className="vazio">Nenhum atendimento encontrado.</td></tr>
+                  <tr><td colSpan={8} className="vazio">Nenhum atendimento encontrado.</td></tr>
                 )}
               </tbody>
             </table>
@@ -150,6 +151,7 @@ function Atendimentos() {
                 <dt>Modalidade</dt><dd>{MODALIDADE[sel.modalidade]}</dd>
                 {sel.status === "realizado" && <><dt>Duração</dt><dd>{formatarDuracaoMinutos(sel.duracao_minutos)}</dd><dt>Temas</dt><dd>{sel.temas || "—"}</dd></>}
                 <dt>Status</dt><dd><Badge tom={STATUS_ATENDIMENTO[sel.status].tom}>{STATUS_ATENDIMENTO[sel.status].rotulo}</Badge></dd>
+                <dt>Confirmação</dt><dd><Badge tom={STATUS_CONFIRMACAO[sel.confirmacao_status]?.tom ?? "cinza"}>{STATUS_CONFIRMACAO[sel.confirmacao_status]?.rotulo ?? "—"}</Badge></dd>
                 {sel.retorno_status && <><dt>Retorno</dt><dd>{sel.retorno_status === "pendente" ? "Agendamento com retorno, mas sem data confirmada" : sel.retorno_status === "agendado" ? "Consulta de retorno agendada" : "Encerrado"}</dd></>}
               </dl>
               <button

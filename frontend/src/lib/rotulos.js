@@ -13,6 +13,13 @@ export const STATUS_ATENDIMENTO = {
   reagendado: { rotulo: "Reagendado", tom: "cinza" },
 };
 
+export const STATUS_CONFIRMACAO = {
+  pendente: { rotulo: "Pendente", tom: "ambar" },
+  confirmado: { rotulo: "Confirmado", tom: "verde" },
+  recusado: { rotulo: "Recusado", tom: "roxo" },
+  nao_requerida: { rotulo: "Não solicitada", tom: "cinza" },
+};
+
 export const MODALIDADE = { presencial: "Presencial", remoto: "Remoto" };
 
 export const FORMA_USO_MATERIAL = {

@@ -23,7 +23,23 @@ React ──login──▶ Supabase Auth ──(token)──┐
 4. **Frontend:** não crie `.env`. O Vite encaminha `/api` para `http://localhost:3333` em desenvolvimento; em produção, configure o proxy/rewrite de `/api` para o backend.
 5. **Acesso:** a pessoa precisa ter (a) uma conta em Authentication > Users com e-mail **confirmado** e (b) uma linha ativa em `membro_equipe` com o **mesmo e-mail**.
 
-`npm test` roda os testes das funções auxiliares (tradução de erros do banco, busca, datas).
+`npm test` roda os testes das funções auxiliares, do conteúdo e da API de e-mail, do processamento da outbox e do encaminhamento de reenvio manual.
+
+### E-mail de confirmação de agendamentos
+
+O worker envia os avisos pela API REST oficial do Resend. Para ativá-lo, configure no `backend/.env`:
+
+```env
+RESEND_API_KEY=re_sua_chave_de_envio
+RESEND_SENDER_EMAIL=agenda@seu-dominio.edu.br
+RESEND_SENDER_NAME=Pró-Estudo
+FRONT_URL=https://seu-frontend.example
+OUTBOX_DATABASE_URL=postgresql://...
+```
+
+No painel do Resend, adicione e verifique um domínio de envio próprio, publique os registros DNS solicitados (incluindo SPF e DKIM) e use como remetente um endereço autorizado nesse domínio. Prefira uma chave de API restrita ao envio. `FRONT_URL` deve apontar para o frontend; o botão do e-mail abre a Agenda na solicitação específica, mas exige login e não aceita nem recusa o atendimento.
+
+O aviso contém data, horário e modalidade. Os dados do aluno são consultados somente depois que o profissional entra no sistema. O reenvio manual continua disponível para administração e supervisão na Agenda, usando a mesma outbox e o mesmo worker. Sem qualquer uma das cinco variáveis acima, o worker fica desativado e registra quais configurações faltam, sem impedir o restante da API de iniciar.
 
 ## Endpoints (todas as rotas de dados em `/api/v1` exigem token; configuração pública é exceção)
 

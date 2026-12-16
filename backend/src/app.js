@@ -5,12 +5,14 @@ import rateLimit from "express-rate-limit";
 import { config } from "./config.js";
 import routes from "./routes/index.js";
 import { tratarErros, rotaNaoEncontrada } from "./middleware/error.js";
+import { instrumentarRequisicao } from "./lib/diagnosticoPerformance.js";
 
 export const app = express();
 
 app.disable("x-powered-by");
 app.set("trust proxy", config.TRUST_PROXY);
 
+app.use(instrumentarRequisicao);
 app.use(helmet());
 app.use(cors({
   origin: config.CORS_ORIGINS,
